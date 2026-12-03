@@ -3,59 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Complexe Scolaire VERITE - Scolaric PRO</title>
+<title>Complexe Scolaire VERITE</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f1f5f9;padding:12px}
-.header{background:#0f172a;color:white;padding:16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.header h1{margin:0;font-size:20px;color:#fff}
-.header span{font-size:12px;opacity:.85}
-.logo{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:white}
-.card{background:white;padding:14px;border-radius:12px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-h2{margin:0 0 10px;font-size:16px}
-input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px}
-button{padding:10px 12px;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
-.btn-blue{background:#2563eb;color:white}.btn-green{background:#16a34a;color:white}.btn-red{background:#dc2626;color:white}.btn-orange{background:#f59e0b;color:white}.btn-purple{background:#7c3aed;color:white}.btn-gray{background:#e2e8f0}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.item{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px;border-radius:8px;margin:6px 0}
-.small{font-size:12px;color:#64748b}.badge{background:#dbeafe;padding:4px 8px;border-radius:20px;font-size:12px}
-table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:14px}th{background:#0f172a;color:white}
-.search-box{background:#eff6ff;border:2px solid #2563eb}
-.stats{display:flex;gap:8px;margin-top:12px}.stat{flex:1;background:white;padding:14px;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:#64748b}.stat1{border-top:4px solid #2563eb}.stat2{border-top:4px solid #16a34a}.stat3{border-top:4px solid #f59e0b}.stat4{border-top:4px solid #7c3aed}
-.verite{color:#ef4444}.motto{font-size:11px;letter-spacing:1px;color:#fbbf24;font-weight:bold}
+*{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f7;padding:0;padding-bottom:30px}
+.topbar{background:#fff;padding:14px 14px 10px;text-align:center;border-bottom:4px solid #dc2626;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.logo{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #dc2626;background:#fff}
+.topbar h1{margin:6px 0 2px;font-size:22px;letter-spacing:.5px;color:#111827;line-height:1.1}
+.topbar h1 span{color:#dc2626}
+.motto{color:#2563eb;font-weight:800;font-size:12px;letter-spacing:2px;margin:4px 0}
+.addr{font-size:11px;color:#6b7280;margin:2px 0}
+.adminbar{background:#111827;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:13px}
+.adminbar b{color:#fbbf24}
+.wrap{padding:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:#fff;padding:16px 10px;border-radius:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat b{font-size:26px;display:block;line-height:1}
+.stat span{font-size:12px;color:#6b7280}
+.stat small{font-size:20px}
+.s1{border-bottom:4px solid #2563eb}.s2{border-bottom:4px solid #16a34a}.s3{border-bottom:4px solid #f59e0b}.s4{border-bottom:4px solid #7c3aed}
+.card{background:#fff;padding:16px;border-radius:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card h2{margin:0 0 12px;font-size:16px;color:#111827}
+input,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;background:#f9fafb}
+input:focus{outline:none;border-color:#2563eb;background:#fff}
+button{padding:11px 14px;border:0;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px}
+.btn-blue{background:#2563eb;color:#fff;width:100%}.btn-green{background:#16a34a;color:#fff;width:100%}.btn-red{background:#fee2e2;color:#dc2626}.btn-orange{background:#fef3c7;color:#d97706}.btn-purple{background:#ede9fe;color:#7c3aed}.btn-gray{background:#f3f4f6}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#f9fafb;padding:12px;border-radius:12px;margin:7px 0;border:1px solid #f3f4f6}
+.small{font-size:12px;color:#6b7280}.badge{background:#dbeafe;color:#1e40af;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #e5e7eb;padding:10px;text-align:left;font-size:14px}th{background:#111827;color:#fff}
+.search-box{background:#eff6ff!important;border:2px solid #2563eb!important}
 @media print{body *{visibility:hidden}#bulletin,#bulletin *{visibility:visible}#bulletin{position:absolute;top:0;left:0;width:100%;padding:20px}.no-print{display:none!important}}
 </style>
 </head>
 <body>
 
-<div class="header">
-<div style="display:flex;align-items:center;gap:12px">
-<img src="logo.jpg" class="logo" onerror="this.style.display='none'">
-<div><h1>COMPLEXE SCOLAIRE <span class="verite">VÉRITÉ</span></h1><span>77 & 75 Rue Lagué Q. Mongali - Brazzaville</span><br><span class="motto">ÉGALITÉ • RIGUEUR • RÉUSSITE</span></div>
+<div class="topbar">
+<img src="logo.jpg" class="logo" onerror="this.src='https://via.placeholder.com/150?text=VERITE'">
+<h1>COMPLEXE SCOLAIRE <span>VÉRITÉ</span></h1>
+<div class="motto">ÉGALITÉ • RIGUEUR • RÉUSSITE</div>
+<div class="addr">77 & 75 Rue Lagué Q. Mongali - Brazzaville, Congo<br>06 655 59 20 • 06 909 77 57 • 06 642 56 57</div>
 </div>
-<div style="text-align:right">👤 Admin<br><span>06 655 59 20</span></div>
-</div>
+<div class="adminbar"><span>👤 <b>Admin</b> - Tableau de bord</span><span>📅 2025-2026</span></div>
 
+<div class="wrap">
 <div class="stats">
-<div class="stat stat1"><b id="statEleves">0</b><span>👨‍🎓 Élèves</span></div>
-<div class="stat stat2"><b id="statClasses">0</b><span>🏫 Classes</span></div>
-<div class="stat stat3"><b id="statMatieres">0</b><span>📖 Matières</span></div>
-<div class="stat stat4"><b id="statMoyenne">-</b><span>📊 Moyenne École</span></div>
+<div class="stat s1"><b id="statEleves">0</b><span>👨‍🎓 Élèves</span></div>
+<div class="stat s2"><b id="statClasses">0</b><span>🏫 Classes</span></div>
+<div class="stat s3"><b id="statMatieres">0</b><span>📖 Matières</span></div>
+<div class="stat s4"><b id="statMoyenne">-</b><span>📊 Moyenne École</span></div>
 </div>
 
 <div class="card"><h2>➕ Ajouter une Classe</h2><input id="newClasse" placeholder="Ex: 6ème, 5ème..."><button class="btn-blue" onclick="addClasse()">+ Ajouter Classe</button><div id="listeClasses"></div></div>
 <div class="card"><h2>📖 Matières</h2><input id="newMatiere" placeholder="Ex: Mathématiques"><button class="btn-blue" onclick="addMatiere()">+ Ajouter Matière</button><div id="listeMatieres"></div></div>
-<div class="card"><h2>👨‍🎓 Ajouter / Modifier un Élève</h2><input id="editId" type="hidden"><input id="nomEleve" placeholder="Nom de l'élève"><input id="prenomEleve" placeholder="Prénom de l'élève"><select id="classeEleve"></select><div class="row"><button class="btn-green" id="btnSaveEleve" onclick="saveEleve()">✅ Enregistrer Élève</button><button class="btn-gray" onclick="annulerEdit()" id="btnAnnuler" style="display:none">❌ Annuler</button></div><p class="small" id="msgEdit" style="display:none;color:#ea580c;font-weight:bold">✏️ Mode MODIFICATION</p></div>
+<div class="card"><h2>👨‍🎓 Ajouter / Modifier un Élève</h2><input id="editId" type="hidden"><input id="nomEleve" placeholder="Nom de l'élève"><input id="prenomEleve" placeholder="Prénom de l'élève"><select id="classeEleve"></select><button class="btn-green" id="btnSaveEleve" onclick="saveEleve()">✅ Enregistrer Élève</button><button class="btn-gray" onclick="annulerEdit()" id="btnAnnuler" style="display:none;width:100%;margin-top:6px">❌ Annuler</button><p class="small" id="msgEdit" style="display:none;color:#ea580c;font-weight:bold">✏️ Mode MODIFICATION</p></div>
 <div class="card"><h2>📋 Élèves & Bulletin</h2><input id="recherche" class="search-box" placeholder="🔍 Rechercher un élève..." oninput="render()"><p class="small" id="nbResult"></p><div id="listeEleves"></div></div>
 
 <div class="card" id="bulletinCard" style="display:none"><div id="bulletin">
-<div style="text-align:center"><img src="logo.jpg" style="width:90px;height:90px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'"><h2 style="margin:5px 0">COMPLEXE SCOLAIRE VÉRITÉ</h2><p style="margin:0;font-size:12px">77 & 75 Rue Lagué Q. Mongali - 1 & 3 Rue Mpoui Damien Q. La Base - 284 Mampouya Benjamin BZV - 14 Rue Massakimboko Moukondo<br>Tél: 06 655 59 20 / 06 909 77 57 / 06 642 56 57 - Brazzaville, Congo<br><b>ÉGALITÉ - RIGUEUR - RÉUSSITE</b></p><hr><h3>📄 BULLETIN SCOLAIRE</h3></div>
+<div style="text-align:center"><img src="logo.jpg" style="width:95px;height:95px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'"><h2 style="margin:6px 0">COMPLEXE SCOLAIRE VÉRITÉ</h2><p style="margin:0;font-size:12px">77 & 75 Rue Lagué Q. Mongali - 1 & 3 Rue Mpoui Damien Q. La Base - 284 Mampouya Benjamin BZV - 14 Rue Massakimboko Moukondo<br>Tél: 06 655 59 20 / 06 909 77 57 / 06 642 56 57 - Brazzaville, Congo<br><b>ÉGALITÉ - RIGUEUR - RÉUSSITE</b></p><hr><h3>📄 BULLETIN SCOLAIRE</h3></div>
 <p><b>Élève :</b> <span id="bNom"></span><br><b>Classe :</b> <span id="bClasse"></span><br><b>Année :</b> 2025-2026</p>
 <table><tr><th>Matière</th><th>Note /20</th><th>Appréciation</th></tr><tbody id="bNotes"></tbody></table>
 <h3 style="text-align:right">Moyenne Générale : <span id="bMoyenne">-</span> /20</h3><p><b>Mention :</b> <span id="bMention"></span></p>
 <p style="margin-top:30px">Signature du Directeur : ________________ &nbsp;&nbsp; Signature Parent : ________________</p>
 </div>
-<div class="row no-print" style="margin-top:10px"><button class="btn-purple" onclick="window.print()">🖨️ Imprimer / PDF</button><button class="btn-gray" onclick="document.getElementById('bulletinCard').style.display='none'">❌ Fermer</button></div></div>
+<div class="row no-print" style="margin-top:10px"><button class="btn-purple" onclick="window.print()" style="flex:1">🖨️ Imprimer / PDF</button><button class="btn-gray" onclick="document.getElementById('bulletinCard').style.display='none'" style="flex:1">❌ Fermer</button></div></div>
+
+</div>
 
 <script>
 let classes = JSON.parse(localStorage.getItem('classes')||'["6ème","5ème","4ème","3ème"]');
@@ -68,10 +81,10 @@ function delClasse(i){if(confirm('Supprimer cette classe ?')){classes.splice(i,1
 function addMatiere(){let v=document.getElementById('newMatiere').value.trim();if(!v)return;matieres.push(v);document.getElementById('newMatiere').value='';save();}
 function delMatiere(i){if(confirm('Supprimer cette matière ?')){matieres.splice(i,1);save();}}
 function saveEleve(){let nom=document.getElementById('nomEleve').value.trim();let prenom=document.getElementById('prenomEleve').value.trim();let classe=document.getElementById('classeEleve').value;let id=document.getElementById('editId').value;if(!nom||!prenom)return alert('Remplis nom et prénom');if(id){let e=eleves.find(x=>x.id==id);e.nom=nom;e.prenom=prenom;e.classe=classe;}else{eleves.push({id:Date.now(),nom,prenom,classe,notes:{}});}document.getElementById('nomEleve').value='';document.getElementById('prenomEleve').value='';document.getElementById('editId').value='';document.getElementById('btnAnnuler').style.display='none';document.getElementById('msgEdit').style.display='none';document.getElementById('btnSaveEleve').innerText='✅ Enregistrer Élève';save();}
-function editEleve(id){let e=eleves.find(x=>x.id==id);document.getElementById('editId').value=e.id;document.getElementById('nomEleve').value=e.nom;document.getElementById('prenomEleve').value=e.prenom;document.getElementById('classeEleve').value=e.classe;document.getElementById('btnSaveEleve').innerText='💾 Enregistrer Modification';document.getElementById('btnAnnuler').style.display='inline-block';document.getElementById('msgEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+function editEleve(id){let e=eleves.find(x=>x.id==id);document.getElementById('editId').value=e.id;document.getElementById('nomEleve').value=e.nom;document.getElementById('prenomEleve').value=e.prenom;document.getElementById('classeEleve').value=e.classe;document.getElementById('btnSaveEleve').innerText='💾 Enregistrer Modification';document.getElementById('btnAnnuler').style.display='block';document.getElementById('msgEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
 function annulerEdit(){document.getElementById('editId').value='';document.getElementById('nomEleve').value='';document.getElementById('prenomEleve').value='';document.getElementById('btnSaveEleve').innerText='✅ Enregistrer Élève';document.getElementById('btnAnnuler').style.display='none';document.getElementById('msgEdit').style.display='none';}
 function delEleve(id){if(confirm('Supprimer cet élève ?')){eleves=eleves.filter(x=>x.id!=id);save();}}
-function showBulletin(id){let e=eleves.find(x=>x.id==id);currentBulletinId=id;if(!e.notes)e.notes={};document.getElementById('bulletinCard').style.display='block';document.getElementById('bNom').innerText=e.prenom+' '+e.nom;document.getElementById('bClasse').innerText=e.classe;document.getElementById('bNotes').innerHTML=matieres.map((m,i)=>`<tr><td>${m}</td><td><input type="number" min="0" max="20" value="${e.notes[m]||''}" oninput="updateNote('${m}',this.value)" placeholder="/20"></td><td id="app-${i}">${appreciation(e.notes[m])}</td></tr>`).join('');calcMoyenne();document.getElementById('bulletinCard').scrollIntoView({behavior:'smooth'});}
+function showBulletin(id){let e=eleves.find(x=>x.id==id);currentBulletinId=id;if(!e.notes)e.notes={};document.getElementById('bulletinCard').style.display='block';document.getElementById('bNom').innerText=e.prenom+' '+e.nom;document.getElementById('bClasse').innerText=e.classe;document.getElementById('bNotes').innerHTML=matieres.map((m,i)=>`<tr><td>${m}</td><td><input type="number" min="0" max="20" value="${e.notes[m]||''}" oninput="updateNote('${m}',this.value)" placeholder="/20"></td><td>${appreciation(e.notes[m])}</td></tr>`).join('');calcMoyenne();document.getElementById('bulletinCard').scrollIntoView({behavior:'smooth'});}
 function appreciation(n){if(n===''||n==null||n===undefined)return '';n=parseFloat(n);if(n>=16)return 'Très Bien';if(n>=14)return 'Bien';if(n>=12)return 'Assez Bien';if(n>=10)return 'Passable';return 'Insuffisant';}
 function updateNote(matiere,val){let e=eleves.find(x=>x.id==currentBulletinId);if(!e.notes)e.notes={};e.notes[matiere]=val;localStorage.setItem('eleves',JSON.stringify(eleves));calcMoyenne();showBulletin(currentBulletinId);}
 function calcMoyenne(){let e=eleves.find(x=>x.id==currentBulletinId);let vals=Object.values(e.notes||{}).filter(v=>v!==''&&v!=null).map(Number);if(!vals.length){document.getElementById('bMoyenne').innerText='-';document.getElementById('bMention').innerText='-';return;}let m=(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);document.getElementById('bMoyenne').innerText=m;document.getElementById('bMention').innerText=appreciation(m);}
