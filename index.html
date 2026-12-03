@@ -125,7 +125,7 @@ document.getElementById('nomEleve').value='';document.getElementById('prenomElev
 }
 function editEleve(id){let e=eleves.find(x=>x.id==id);document.getElementById('editId').value=e.id;document.getElementById('nomEleve').value=e.nom;document.getElementById('prenomEleve').value=e.prenom;document.getElementById('classeEleve').value=e.classe;document.getElementById('btnSaveEleve').innerText='💾 Enregistrer Modification';document.getElementById('btnAnnuler').style.display='inline-block';document.getElementById('msgEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
 function annulerEdit(){document.getElementById('editId').value='';document.getElementById('nomEleve').value='';document.getElementById('prenomEleve').value='';document.getElementById('btnSaveEleve').innerText='✅ Enregistrer Élève';document.getElementById('btnAnnuler').style.display='none';document.getElementById('msgEdit').style.display='none';}
-function delEleve(id){if(confirm('Supprimer cet élève ?')){eleves=eleves.filter(x=>x.id!=id);save();}
+function delEleve(id){if(confirm('Supprimer cet élève ?')){eleves=eleves.filter(x=>x.id!=id);save();}}
 function showBulletin(id){
 let e=eleves.find(x=>x.id==id);currentBulletinId=id;
 if(!e.notes)e.notes={};
