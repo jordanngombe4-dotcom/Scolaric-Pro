@@ -27,7 +27,8 @@ footer{background:#000;color:#aaa;text-align:center;padding:12px;font-size:12px}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
 button.action{width:100%;padding:13px;border:none;border-radius:10px;background:#1e40af;color:white;font-weight:bold;cursor:pointer;margin-top:8px}
 button.green{background:#16a34a} button.red{background:#dc2626} button.gray{background:#6b7280}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;min-width:560px}
 th,td{border:1px solid #ddd;padding:7px;text-align:center}
 th{background:#1e40af;color:white}
 .hidden{display:none}
@@ -49,7 +50,6 @@ th{background:#1e40af;color:white}
 </div>
 </header>
 
-<!-- ACCUEIL -->
 <div id="home">
 <div class="hero">
 <h2>Inscriptions Ouvertes 2026-2027</h2>
@@ -67,10 +67,9 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<!-- CLASSES -->
 <div id="classes" class="hidden">
 <div class="section"><h2>📚 Toutes les Classes & Coefficients</h2>
-<div class="box"><b>PRIMAIRE :</b><br>CP1 à CM1 : Pas de coeff - Total points / Total possible - Sur 10<br>CM2 (CEPE) : Français 4, Maths 4, Étude du Milieu 3, EPS 1</div>
+<div class="box"><b>PRIMAIRE :</b><br>CP1 à CM1 : Pas de coeff - Total points / Total possible - Sur 10 pour CP1, CP2, CE1 - Sur 20 à partir de CE2<br>CM2 (CEPE) : Français 4, Maths 4, Étude du Milieu 3, EPS 1</div>
 <div class="box"><b>COLLÈGE :</b><br>Maths 4, Français 3, Anglais 2, Histoire-Géo 2, Physique 2, SVT 2, EPS 1, LV2 1, ECM 1, Arts 1</div>
 <div class="box"><b>SECONDE A :</b> Français 4, Philo 4, Hist-Géo 3, Anglais 3, LV2 3, Maths 2, SVT 2, EPS 2<br><br><b>SECONDE C :</b> Maths 4, Physique 4, SVT 4, Français 3, Philo 3, Hist-Géo 3, Anglais 3, EPS 2</div>
 <div class="box"><b>PREMIÈRE A :</b> Français 4, Philo 4, Hist-Géo 3, Anglais 3, LV2 3, Maths 2, EPS 2<br><br><b>PREMIÈRE D :</b> Maths 4, Physique 4, SVT 4, Français 3, Philo 3, Hist-Géo 3, Anglais 3, EPS 2</div>
@@ -79,7 +78,6 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<!-- ESPACE -->
 <div id="espace" class="hidden">
 <div class="section">
 <h2>🔐 Espace Prof / Directeur</h2>
@@ -121,11 +119,13 @@ th{background:#1e40af;color:white}
 
 <div class="box">
 <h3>3. Notes & Moyennes - <span id="titreClasse"></span></h3>
-<p class="small">Mettez Devoir 1, Devoir 2, Examen. La moyenne de la matière se calcule toute seule. La moyenne générale utilise les coefficients.</p>
+<p class="small">Mettez Devoir 1, Devoir 2, Examen. La moyenne se calcule toute seule. Glissez le tableau à gauche si il est coupé.</p>
+<div class="table-wrap">
 <table>
 <thead><tr><th>Élève</th><th>D1</th><th>D2</th><th>Exam</th><th>Moy. Matière</th><th></th></tr></thead>
 <tbody id="liste"></tbody>
 </table>
+</div>
 <button class="action" onclick="saveNotes()">💾 Enregistrer les Notes</button>
 <button class="action red" onclick="clearAll()">🗑️ Effacer cette classe</button>
 <div id="moyGen" style="margin-top:15px"></div>
@@ -152,6 +152,7 @@ const COEFF = {
 "Terminale D":{"SVT":5,"Mathématiques":4,"Physique-Chimie":4,"Français":3,"Philosophie":3,"Histoire-Géographie":3,"Anglais":3,"EPS":2}
 };
 const MATIERES_PRIMAIRE=["Français","Mathématiques","Histoire-Géographie","ECM","SVT","Dessin","Chant"];
+function getSur(c){return (["CP1","CP2","CE1"].includes(c))?10:20;}
 function show(id){
 ["home","classes","espace"].forEach(x=>document.getElementById(x).classList.add("hidden"));
 document.getElementById(id).classList.remove("hidden");
@@ -174,13 +175,17 @@ let sel=document.getElementById("matiere");
 let list = (c==="CP1"||c==="CP2"||c==="CE1"||c==="CE2"||c==="CM1") ? MATIERES_PRIMAIRE : Object.keys(COEFF[c]||{});
 if(c==="CM2") list=["Français","Mathématiques","Étude du Milieu","EPS"];
 sel.innerHTML=list.map(m=>`<option>${m}</option>`).join("");
-let coeff = COEFF[c] ? COEFF[c][sel.value] : null;
-let sur = (["CP1","CP2","CE1"].includes(c)) ? "10" : "20";
-document.getElementById("coeffInfo").innerText = `Classe ${c} - Notes sur ${sur} - ` + (coeff ? `Coefficient de ${sel.value} : ${coeff}` : `CP1 à CM1 : Pas de coefficient - Total points / Total possible`);
+updateCoeffInfo();
 document.getElementById("titreClasse").innerText = c+" - "+document.getElementById("trim").value;
 render();
 }
-document.getElementById("matiere")?.addEventListener("change",()=>{let c=document.getElementById("classe").value;let coeff=COEFF[c]?.[document.getElementById("matiere").value];let sur=(["CP1","CP2","CE1"].includes(c))?"10":"20";document.getElementById("coeffInfo").innerText=`Classe ${c} - Notes sur ${sur} - `+(coeff?`Coefficient : ${coeff}`:`Pas de coeff`);render();});
+function updateCoeffInfo(){
+let c=document.getElementById("classe").value;
+let coeff = COEFF[c] ? COEFF[c][document.getElementById("matiere").value] : null;
+let sur = getSur(c);
+document.getElementById("coeffInfo").innerText = `Classe ${c} - Notes sur ${sur} - ` + (coeff ? `Coefficient de ${document.getElementById("matiere").value} : ${coeff}` : `CP1 à CM1 : Pas de coefficient - Total points / Total possible`);
+}
+document.getElementById("matiere")?.addEventListener("change",()=>{updateCoeffInfo();render();});
 document.getElementById("classe")?.addEventListener("change",loadMatieres);
 document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=document.getElementById("classe").value+" - "+document.getElementById("trim").value;render();});
 function addEleve(){
@@ -195,18 +200,31 @@ function render(){
 let k=getKey(); let data=JSON.parse(localStorage.getItem(k)||"[]");
 let tbody=document.getElementById("liste");
 if(!tbody) return;
-let sur=(["CP1","CP2","CE1"].includes(document.getElementById("classe").value))?10:20;
+let sur=getSur(document.getElementById("classe").value);
 tbody.innerHTML=data.map((e,i)=>{
 let vals=[e.d1,e.d2,e.ex].filter(v=>v!==""&&!isNaN(v)).map(Number);
 let moy=vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2) : "-";
-return `<tr><td style="text-align:left">${e.nom}</td><td><input type="number" min="0" max="${sur}" value="${e.d1}" onchange="upd(${i},'d1',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${e.d2}" onchange="upd(${i},'d2',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${e.ex}" onchange="upd(${i},'ex',this.value)" style="width:55px;padding:6px"></td><td><b>${moy}</b></td><td><button onclick="del(${i})" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
+return `<tr><td style="text-align:left;min-width:130px">${e.nom}</td><td><input type="number" min="0" max="${sur}" value="${e.d1}" onchange="upd(${i},'d1',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${e.d2}" onchange="upd(${i},'d2',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${e.ex}" onchange="upd(${i},'ex',this.value)" style="width:55px;padding:6px"></td><td><b>${moy}</b></td><td><button onclick="del(${i})" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
 }).join("") || `<tr><td colspan="6">Aucun élève. Ajoute un élève ci-dessus.</td></tr>`;
 let total=0, count=0;
 data.forEach(e=>{let vals=[e.d1,e.d2,e.ex].filter(v=>v!==""&&!isNaN(v)).map(Number); if(vals.length){total+=vals.reduce((a,b)=>a+b,0)/vals.length; count++;}});
 document.getElementById("moyGen").innerHTML = count? `<div class="box" style="background:#eff6ff"><b>Moyenne de la classe en ${document.getElementById("matiere").value} : ${(total/count).toFixed(2)} / ${sur}</b><br><span class="small">Nombre d'élèves : ${count}</span></div>` : "";
 document.getElementById("stats").innerText = `Classe sélectionnée : ${document.getElementById("classe").value} - ${document.getElementById("trim").value} - Matière : ${document.getElementById("matiere").value}`;
 }
-function upd(i,field,val){let k=getKey();let data=JSON.parse(localStorage.getItem(k)||"[]");data[i][field]=val;localStorage.setItem(k,JSON.stringify(data));render();}
+function upd(i,field,val){
+  let c=document.getElementById("classe").value;
+  let sur=getSur(c);
+  if(val!=="" && val!==null){
+    let n=Number(val);
+    if(isNaN(n) || n<0 || n>sur){
+      alert("⚠️ Attention ! En "+c+" les notes sont sur "+sur+". Tu ne peux pas mettre "+val);
+      render();
+      return;
+    }
+  }
+  let k=getKey();let data=JSON.parse(localStorage.getItem(k)||"[]");
+  data[i][field]=val;localStorage.setItem(k,JSON.stringify(data));render();
+}
 function del(i){if(!confirm("Supprimer cet élève ?"))return;let k=getKey();let data=JSON.parse(localStorage.getItem(k)||"[]");data.splice(i,1);localStorage.setItem(k,JSON.stringify(data));render();}
 function saveNotes(){alert("✅ Notes enregistrées ! Elles restent sur ce téléphone / ordinateur.");}
 function clearAll(){if(!confirm("Effacer toutes les notes de cette classe / matière / trimestre ?"))return;localStorage.removeItem(getKey());render();}
