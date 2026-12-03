@@ -27,6 +27,7 @@ button{padding:10px 12px;border:0;border-radius:8px;cursor:pointer;font-weight:b
 table{width:100%;border-collapse:collapse;margin-top:10px}
 th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:14px}
 th{background:#0f172a;color:white}
+.search-box{background:#eff6ff;border:2px solid #2563eb}
 @media print{body *{visibility:hidden}#bulletin,#bulletin *{visibility:visible}#bulletin{position:absolute;top:0;left:0;width:100%;padding:20px}.no-print{display:none!important}}
 </style>
 </head>
@@ -66,6 +67,8 @@ th{background:#0f172a;color:white}
 
 <div class="card">
 <h2>📋 Élèves & Bulletin</h2>
+<input id="recherche" class="search-box" placeholder="🔍 Rechercher un élève... Tape son nom ou prénom" oninput="render()">
+<p class="small" id="nbResult"></p>
 <div id="listeEleves"></div>
 </div>
 
@@ -128,7 +131,10 @@ function render(){
 document.getElementById('listeClasses').innerHTML=classes.map((c,i)=>`<div class="item"><b>${c}</b><button class="btn-red" onclick="delClasse(${i})">🗑️</button></div>`).join('');
 document.getElementById('listeMatieres').innerHTML=matieres.map((m,i)=>`<div class="item"><b>${m}</b><button class="btn-red" onclick="delMatiere(${i})">🗑️ Supprimer</button></div>`).join('');
 document.getElementById('classeEleve').innerHTML=classes.map(c=>`<option>${c}</option>`).join('');
-document.getElementById('listeEleves').innerHTML=eleves.length?eleves.map(e=>`<div class="item"><div><b>${e.prenom} ${e.nom}</b><br><span class="badge">${e.classe}</span></div><div class="row"><button class="btn-purple" onclick="showBulletin(${e.id})">📄 Bulletin</button><button class="btn-orange" onclick="editEleve(${e.id})">✏️ Modifier</button><button class="btn-red" onclick="delEleve(${e.id})">🗑️</button></div></div>`).join(''):'<p class="small">Aucun élève pour le moment</p>';
+let q=(document.getElementById('recherche')?.value||'').toLowerCase();
+let filtres=eleves.filter(e=>(e.prenom+' '+e.nom+' '+e.classe).toLowerCase().includes(q));
+document.getElementById('nbResult').innerText= q ? `🔍 ${filtres.length} résultat(s) pour "${q}"` : `${eleves.length} élève(s) au total`;
+document.getElementById('listeEleves').innerHTML=filtres.length?filtres.map(e=>`<div class="item"><div><b>${e.prenom} ${e.nom}</b><br><span class="badge">${e.classe}</span></div><div class="row"><button class="btn-purple" onclick="showBulletin(${e.id})">📄 Bulletin</button><button class="btn-orange" onclick="editEleve(${e.id})">✏️ Modifier</button><button class="btn-red" onclick="delEleve(${e.id})">🗑️</button></div></div>`).join(''):'<p class="small">Aucun élève trouvé</p>';
 }
 render();
 </script>
