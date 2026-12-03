@@ -28,6 +28,11 @@ table{width:100%;border-collapse:collapse;margin-top:10px}
 th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:14px}
 th{background:#0f172a;color:white}
 .search-box{background:#eff6ff;border:2px solid #2563eb}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;background:white;padding:14px;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat b{font-size:22px;display:block}
+.stat span{font-size:12px;color:#64748b}
+.stat1{border-top:4px solid #2563eb}.stat2{border-top:4px solid #16a34a}.stat3{border-top:4px solid #f59e0b}.stat4{border-top:4px solid #7c3aed}
 @media print{body *{visibility:hidden}#bulletin,#bulletin *{visibility:visible}#bulletin{position:absolute;top:0;left:0;width:100%;padding:20px}.no-print{display:none!important}}
 </style>
 </head>
@@ -36,6 +41,13 @@ th{background:#0f172a;color:white}
 <div class="header">
 <div><h1>📚 Scolaric PRO</h1><span>Dashboard Admin</span></div>
 <div>👤 Admin<br><span>admin@scolaric.cg</span></div>
+</div>
+
+<div class="stats">
+<div class="stat stat1"><b id="statEleves">0</b><span>👨‍🎓 Élèves</span></div>
+<div class="stat stat2"><b id="statClasses">0</b><span>🏫 Classes</span></div>
+<div class="stat stat3"><b id="statMatieres">0</b><span>📖 Matières</span></div>
+<div class="stat stat4"><b id="statMoyenne">-</b><span>📊 Moyenne École</span></div>
 </div>
 
 <div class="card">
@@ -113,7 +125,7 @@ document.getElementById('nomEleve').value='';document.getElementById('prenomElev
 }
 function editEleve(id){let e=eleves.find(x=>x.id==id);document.getElementById('editId').value=e.id;document.getElementById('nomEleve').value=e.nom;document.getElementById('prenomEleve').value=e.prenom;document.getElementById('classeEleve').value=e.classe;document.getElementById('btnSaveEleve').innerText='💾 Enregistrer Modification';document.getElementById('btnAnnuler').style.display='inline-block';document.getElementById('msgEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
 function annulerEdit(){document.getElementById('editId').value='';document.getElementById('nomEleve').value='';document.getElementById('prenomEleve').value='';document.getElementById('btnSaveEleve').innerText='✅ Enregistrer Élève';document.getElementById('btnAnnuler').style.display='none';document.getElementById('msgEdit').style.display='none';}
-function delEleve(id){if(confirm('Supprimer cet élève ?')){eleves=eleves.filter(x=>x.id!=id);save();}}
+function delEleve(id){if(confirm('Supprimer cet élève ?')){eleves=eleves.filter(x=>x.id!=id);save();}
 function showBulletin(id){
 let e=eleves.find(x=>x.id==id);currentBulletinId=id;
 if(!e.notes)e.notes={};
@@ -128,7 +140,12 @@ function appreciation(n){if(n===''||n==null||n===undefined)return '';n=parseFloa
 function updateNote(matiere,val){let e=eleves.find(x=>x.id==currentBulletinId);if(!e.notes)e.notes={};e.notes[matiere]=val;localStorage.setItem('eleves',JSON.stringify(eleves));calcMoyenne();showBulletin(currentBulletinId);}
 function calcMoyenne(){let e=eleves.find(x=>x.id==currentBulletinId);let vals=Object.values(e.notes||{}).filter(v=>v!==''&&v!=null).map(Number);if(!vals.length){document.getElementById('bMoyenne').innerText='-';document.getElementById('bMention').innerText='-';return;}let m=(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);document.getElementById('bMoyenne').innerText=m;document.getElementById('bMention').innerText=appreciation(m);}
 function render(){
-document.getElementById('listeClasses').innerHTML=classes.map((c,i)=>`<div class="item"><b>${c}</b><button class="btn-red" onclick="delClasse(${i})">🗑️</button></div>`).join('');
+document.getElementById('statEleves').innerText=eleves.length;
+document.getElementById('statClasses').innerText=classes.length;
+document.getElementById('statMatieres').innerText=matieres.length;
+let allNotes=[];eleves.forEach(e=>{Object.values(e.notes||{}).forEach(v=>{if(v!==''&&v!=null)allNotes.push(Number(v))})});
+document.getElementById('statMoyenne').innerText=allNotes.length?(allNotes.reduce((a,b)=>a+b,0)/allNotes.length).toFixed(2)+' /20':'-';
+document.getElementById('listeClasses').innerHTML=classes.map((c,i)=>`<div class="item"><b>${c}</b> <span class="small">${eleves.filter(e=>e.classe===c).length} élève(s)</span> <button class="btn-red" onclick="delClasse(${i})">🗑️</button></div>`).join('');
 document.getElementById('listeMatieres').innerHTML=matieres.map((m,i)=>`<div class="item"><b>${m}</b><button class="btn-red" onclick="delMatiere(${i})">🗑️ Supprimer</button></div>`).join('');
 document.getElementById('classeEleve').innerHTML=classes.map(c=>`<option>${c}</option>`).join('');
 let q=(document.getElementById('recherche')?.value||'').toLowerCase();
