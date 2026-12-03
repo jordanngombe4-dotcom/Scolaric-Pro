@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scolaric PRO - V2 Matières</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:white;margin:0;padding:14px}
+.card{background:#1e293b;padding:18px;border-radius:16px;max-width:550px;margin:0 auto 14px}
+input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#0f172a;color:white;box-sizing:border-box}
+button{width:100%;padding:11px;border:none;border-radius:10px;background:#22c55e;color:white;font-weight:bold;cursor:pointer;margin-top:6px}
+button.blue{background:#3b82f6} button.red{background:#ef4444} button.orange{background:#f97316} button.purple{background:#8b5cf6} button.yellow{background:#f59e0b}
+.item{background:#0f172a;padding:12px;border-radius:10px;margin:8px 0}
+.hidden{display:none} .badge{background:#22c55e;padding:4px 10px;border-radius:20px;font-size:12px}
+.tab{display:flex;gap:8px} .tab button{flex:1}
+.small{font-size:13px;color:#cbd5e1}
+</style>
+</head>
+<body>
+
+<div class="card" id="loginCard">
+<h1 style="text-align:center">🎓 Scolaric PRO</h1>
+<input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Mot de passe">
+<select id="roleSelect"><option value="admin">👑 Admin</option><option value="prof">👨‍🏫 Prof</option></select>
+<button id="loginBtn">Se connecter</button><button class="blue" id="signupBtn">Créer un compte</button>
+<div id="msg" style="text-align:center;color:#fbbf24;margin-top:10px"></div>
+</div>
+
+<div class="card hidden" id="dash">
+<h2 id="welcome"></h2><p id="userEmail"></p><span id="roleBadge" class="badge"></span>
+<div class="tab">
+<button class="blue" onclick="showTab('eleves')">👨‍🎓 Élèves</button>
+<button class="yellow" onclick="showTab('matieres')">📚 Matières</button>
+<button class="purple" onclick="showTab('edt')">🗓️ EDT</button>
+</div>
+
+<div id="tab-eleves">
+<div id="adminPart" class="hidden">
+<h3>👑 Admin</h3><input id="classeName" placeholder="Ex: 6ème A"><button class="orange" id="addClasseBtn">+ Créer Classe</button>
+<select id="classeSelect"></select><input id="eleveName" placeholder="Nom élève"><button class="blue" id="addEleveBtn">+ Ajouter Élève</button>
+</div>
+<div id="profPart" class="hidden"><h3>📚 Mes Classes</h3><select id="classeSelectProf"></select></div>
+<h3>📋 Élèves & Bulletin</h3><div id="list"></div>
+</div>
+
+<div id="tab-matieres" class="hidden">
+<h3>📚 Matières & Coefficients</h3>
+<p class="small">Ex: Maths coeff 4, Français coeff 3, Anglais coeff 2. La moyenne générale utilise les coefficients.</p>
+<div id="adminMatieres" class="hidden">
+<input id="matiereName" placeholder="Ex: Maths">
+<input id="matiereCoef" type="number" min="1" max="10" value="2" placeholder="Coefficient">
+<button class="yellow" id="addMatiereBtn">+ Ajouter Matière</button>
+</div>
+<div id="matieresList"></div>
+</div>
+
+<div id="tab-edt" class="hidden">
+<h3>🗓️ Emploi du temps</h3>
+<div id="adminEdt" class="hidden">
+<select id="edtJour"><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option></select>
+<input id="edtHeure" placeholder="Ex: 08h - 10h"><input id="edtMatiere" placeholder="Ex: Maths - Prof Jordan"><select id="edtClasse"></select>
+<button class="purple" id="addEdtBtn">+ Ajouter Cours</button>
+</div>
+<div id="edtList"></div>
+</div>
+<button class="red" id="logoutBtn">Se déconnecter</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, doc, setDoc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyA7msbtQr2ZzDOPbOJ6CjZ6uY_jK63C2Ng", authDomain: "scolaric-3d82b.firebaseapp.com", projectId: "scolaric-3d82b", storageBucket: "scolaric-3d82b.firebasestorage.app", messagingSenderId: "729281990078", appId: "1:729281990078:web:e4de53991c3c71b66bbdef" };
+const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
+let currentUser=null, currentRole="admin", matieresCache=[];
+window.showTab = (t)=>{ ['eleves','matieres','edt'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden', t!==x)); if(t==='edt') loadEdt(); if(t==='matieres') loadMatieres(); };
+document.getElementById('loginBtn').onclick = async()=>{ try{ await signInWithEmailAndPassword(auth,email.value,password.value);}catch(e){ msg.textContent=e.message; } };
+document.getElementById('signupBtn').onclick = async()=>{ try{ const c=await createUserWithEmailAndPassword(auth,email.value,password.value); await setDoc(doc(db,"users",c.user.uid),{email:email.value,role:roleSelect.value}); msg.textContent="Compte "+roleSelect.value+" créé !"; }catch(e){ msg.textContent=e.message; } };
+document.getElementById('logoutBtn').onclick=()=>signOut(auth);
+document.getElementById('addClasseBtn').onclick=async()=>{ if(!classeName.value) return; await addDoc(collection(db,"classes"),{nom:classeName.value,createdBy:currentUser.uid}); classeName.value=""; loadAll(); };
+document.getElementById('addEleveBtn').onclick=async()=>{ if(!eleveName.value||!classeSelect.value) return alert("Classe + Nom"); await addDoc(collection(db,"eleves"),{nom:eleveName.value,classeId:classeSelect.value,classeNom:classeSelect.options[classeSelect.selectedIndex].text,notes:[]}); eleveName.value=""; loadAll(); };
+document.getElementById('addMatiereBtn').onclick=async()=>{ if(!matiereName.value) return alert("Nom matière"); await addDoc(collection(db,"matieres"),{nom:matiereName.value.trim(),coef:Number(matiereCoef.value)||1,createdBy:currentUser.uid}); matiereName.value=""; loadMatieres(); };
+document.getElementById('addEdtBtn').onclick=async()=>{ if(!edtMatiere.value) return; await addDoc(collection(db,"edt"),{jour:edtJour.value,heure:edtHeure.value,matiere:edtMatiere.value,classe:edtClasse.options[edtClasse.selectedIndex]?.text||""}); edtMatiere.value=""; edtHeure.value=""; loadEdt(); };
+
+function calc(e){
+  const notes=e.notes||[];
+  // Compat anciennes notes: nombre seul
+  const norm=notes.map(n=> typeof n==='number' ? {matiere:'Général',note:n,coef:1} : n);
+  const parMatiere={};
+  norm.forEach(n=>{ if(!parMatiere[n.matiere]) parMatiere[n.matiere]=[]; parMatiere[n.matiere].push(Number(n.note)); });
+  let detail=""; let totalPond=0, totalCoef=0;
+  for(const m in parMatiere){
+    const arr=parMatiere[m]; const moy=arr.reduce((a,b)=>a+b,0)/arr.length;
+    const coef = (matieresCache.find(x=>x.nom===m)?.coef)||1;
+    totalPond+=moy*coef; totalCoef+=coef;
+    detail+=`${m} (${arr.join(", ")}) → <b>${moy.toFixed(2)}/20</b> [coeff ${coef}]<br>`;
+  }
+  const moyGen = totalCoef? (totalPond/totalCoef).toFixed(2) : "—";
+  const mention= moyGen!=="—" ? (moyGen>=16?"🌟 Excellent": moyGen>=12?"✅ Bien": moyGen>=10?"😐 Passable":"❌ Insuffisant") : "";
+  return {detail: detail||"Aucune note", moyGen, mention, parMatiere};
+}
+
+async function loadMatieres(){
+  const snap=await getDocs(collection(db,"matieres")); matieresCache=[]; let h="";
+  snap.forEach(d=>{ const m=d.data(); matieresCache.push(m); h+=`<div class="item"><b>${m.nom}</b> - Coefficient: <b>${m.coef}</b></div>`; });
+  document.getElementById('matieresList').innerHTML=h||"<p>Aucune matière. Admin : crée Maths, Français, Anglais...</p>";
+}
+
+async function loadAll(){
+  await loadMatieres();
+  const cls=await getDocs(collection(db,"classes")); let opts=`<option value="">Choisir classe...</option>`; cls.forEach(d=>{opts+=`<option value="${d.id}">${d.data().nom}</option>`}); classeSelect.innerHTML=opts; classeSelectProf.innerHTML=opts; edtClasse.innerHTML=opts;
+  const els=await getDocs(collection(db,"eleves")); let h=""; els.forEach(d=>{ const e=d.data(); const c=calc(e);
+    h+=`<div class="item"><b>${e.nom}</b> - ${e.classeNom}<br>${c.detail}<br>🏆 <b>Moyenne Générale: ${c.moyGen} /20</b> ${c.mention}<br><button style="width:auto;background:#f59e0b;margin-top:6px" onclick="window.addNote('${d.id}')">+ Ajouter Note</button> <button style="width:auto;background:#3b82f6;margin-top:6px" onclick="window.bulletin('${e.nom}','${c.moyGen}')">🖨️ Bulletin</button></div>`; });
+  document.getElementById('list').innerHTML=h||"<p>Aucun élève.</p>";
+}
+window.addNote=async(id)=>{
+  if(!matieresCache.length) return alert("Crée d'abord une matière dans l'onglet 📚 Matières !");
+  let liste="Choisis la matière (tape le numéro) :\n"; matieresCache.forEach((m,i)=>liste+=`${i+1} - ${m.nom} (coeff ${m.coef})\n`);
+  const choix=prompt(liste); if(choix===null) return; const idx=Number(choix)-1; if(!matieresCache[idx]) return alert("Numéro invalide");
+  const n=prompt(`Note /20 en ${matieresCache[idx].nom} :`); if(n===null||n==="") return;
+  await updateDoc(doc(db,"eleves",id),{notes:arrayUnion({matiere:matieresCache[idx].nom, note:Number(n), coef:matieresCache[idx].coef, date:new Date().toISOString()})}); loadAll();
+};
+window.bulletin=async(nom,moy)=>{
+  const snap=await getDocs(query(collection(db,"eleves"),where("nom","==",nom))); let txt=`📋 BULLETIN SCOLARIC PRO\n\nÉlève: ${nom}\n\n`;
+  snap.forEach(d=>{ const c=calc(d.data()); txt+=c.detail.replaceAll("<br>","\n").replaceAll("<b>","").replaceAll("</b>","")+"\n"; });
+  txt+=`\nMoyenne Générale: ${moy} /20\n\nFélicitations !`; alert(txt);
+};
+async function loadEdt(){ const snap=await getDocs(collection(db,"edt")); let h=""; const jours=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"]; jours.forEach(j=>{ const cours=[]; snap.forEach(d=>{ if(d.data().jour===j) cours.push(d.data()); }); if(cours.length){ h+=`<h4>${j}</h4>`; cours.forEach(c=>{ h+=`<div class="item">⏰ ${c.heure} - <b>${c.matiere}</b> - Classe: ${c.classe}</div>`; }); } }); document.getElementById('edtList').innerHTML=h||"<p>Aucun cours. Admin : ajoute un cours en haut.</p>"; }
+document.getElementById('classeSelectProf').onchange=async()=>{ const cid=classeSelectProf.value; if(!cid) return loadAll(); const q=query(collection(db,"eleves"),where("classeId","==",cid)); const snap=await getDocs(q); let h=""; snap.forEach(d=>{ const e=d.data(); const c=calc(e); h+=`<div class="item"><b>${e.nom}</b><br>${c.detail}<br>Moyenne: ${c.moyGen} /20 <button style="width:auto;background:#f59e0b" onclick="window.addNote('${d.id}')">+ Note</button></div>`; }); document.getElementById('list').innerHTML=h||"Aucun élève"; };
+onAuthStateChanged(auth, async(user)=>{ if(user){ currentUser=user; const u=await getDoc(doc(db,"users",user.uid)); currentRole=u.exists()?u.data().role:"admin"; loginCard.classList.add('hidden'); dash.classList.remove('hidden'); welcome.textContent=currentRole==="admin"?"Dashboard Admin 👑":"Dashboard Prof 👨‍🏫"; userEmail.textContent=user.email; roleBadge.textContent=currentRole.toUpperCase(); if(currentRole==="admin"){ adminPart.classList.remove('hidden'); adminEdt.classList.remove('hidden'); adminMatieres.classList.remove('hidden'); } else profPart.classList.remove('hidden'); loadAll(); } else { loginCard.classList.remove('hidden'); dash.classList.add('hidden'); adminPart.classList.add('hidden'); profPart.classList.add('hidden'); adminEdt.classList.add('hidden'); adminMatieres.classList.add('hidden'); } });
+</script>
+</body>
+</html>
