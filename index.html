@@ -39,7 +39,6 @@ th{background:#1e40af;color:white}
 .bulletin h3{text-align:center;color:#1e40af}
 .bulletin .head{text-align:center;line-height:1.6;font-size:13px;margin:10px 0}
 .bulletin .sign{display:flex;justify-content:space-between;margin-top:25px;font-size:12px;text-align:center;gap:8px}
-/* Logo dans le bulletin */
 .bulletin-logo{text-align:center;margin-bottom:8px}
 .bulletin-logo img{width:85px;height:85px;object-fit:cover;border-radius:50%;border:3px solid #1e40af}
 .bulletin .table-wrap{overflow-x:auto}
@@ -48,6 +47,12 @@ th{background:#1e40af;color:white}
 .bulletin th:first-child,.bulletin td:first-child{position:sticky;left:0;z-index:2;min-width:120px;max-width:130px;white-space:normal;word-break:break-word;text-align:left;background:white}
 .bulletin th:first-child{background:#1e40af;color:white;z-index:3}
 .bulletin td:first-child{font-weight:bold;color:#1e40af;box-shadow:2px 0 5px rgba(0,0,0,.08)}
+/* NOUVEAU : Cases fermées / ouvertes */
+.acc-head{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.acc-head h3{margin:0}
+.acc-arrow{font-size:18px;transition:.2s}
+.acc-head.open .acc-arrow{transform:rotate(180deg)}
+.acc-body{margin-top:12px}
 .btn-small{padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
 .hidden{display:none}
 .small{font-size:13px;color:#666;line-height:1.6}
@@ -114,8 +119,10 @@ th{background:#1e40af;color:white}
 <button class="action gray" onclick="logout()">Se déconnecter</button>
 </div>
 
+<!-- 1. FERMÉ AU DÉPART -->
 <div class="box no-print">
-<h3>1. Choisir la Classe</h3>
+<div class="acc-head" onclick="toggleAcc('acc1',this)"><h3>1. Choisir la Classe</h3><span class="acc-arrow">▼</span></div>
+<div id="acc1" class="acc-body hidden">
 <select id="classe" onchange="loadMatieres()">
 <option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option>
 <option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option>
@@ -135,16 +142,22 @@ th{background:#1e40af;color:white}
 <select id="matiere"></select>
 <p class="small" id="coeffInfo"></p>
 </div>
+</div>
 
+<!-- 2. FERMÉ AU DÉPART -->
 <div class="box no-print">
-<h3>2. Ajouter un Élève - UNE SEULE FOIS</h3>
+<div class="acc-head" onclick="toggleAcc('acc2',this)"><h3>2. Ajouter un Élève - UNE SEULE FOIS</h3><span class="acc-arrow">▼</span></div>
+<div id="acc2" class="acc-body hidden">
 <p class="small">Tu l'ajoutes ici, il apparaît automatiquement dans TOUTES les matières de cette classe.</p>
 <input id="nomEleve" placeholder="Nom et Prénom de l'élève ex: Ngombe Jordan">
 <button class="action green" onclick="addEleve()">+ Ajouter Élève à la Classe</button>
 </div>
+</div>
 
+<!-- 3. FERMÉ AU DÉPART -->
 <div class="box no-print">
-<h3>3. Notes & Moyennes - <span id="titreClasse"></span></h3>
+<div class="acc-head" onclick="toggleAcc('acc3',this)"><h3>3. Notes & Moyennes - <span id="titreClasse"></span></h3><span class="acc-arrow">▼</span></div>
+<div id="acc3" class="acc-body hidden">
 <p class="small" id="aideNotes"></p>
 <div class="table-wrap">
 <table>
@@ -157,12 +170,16 @@ th{background:#1e40af;color:white}
 <button class="action gray" onclick="clearRoster()">🗑️ Supprimer tous les élèves de cette classe</button>
 <div id="moyGen" style="margin-top:15px"></div>
 </div>
+</div>
 
+<!-- 4. FERMÉ AU DÉPART -->
 <div class="box no-print">
-<h3>4. 📊 Moyenne Générale avec Coefficients</h3>
+<div class="acc-head" onclick="toggleAcc('acc4',this)"><h3>4. 📊 Moyenne Générale avec Coefficients</h3><span class="acc-arrow">▼</span></div>
+<div id="acc4" class="acc-body hidden">
 <p class="small">Clique pour voir la moyenne générale de chaque élève pour cette période.</p>
 <button class="action orange" onclick="voirMoyenneGenerale()">📊 Voir les Moyennes Générales</button>
 <div id="moyenneGeneraleBox"></div>
+</div>
 </div>
 
 <div id="bulletinBox"></div>
@@ -241,6 +258,23 @@ function calculerGenerale(c,periode){
   res.sort((a,b)=>(b.gen??-1)-(a.gen??-1));
   return res;
 }
+// OUVRIR / FERMER LES CASES
+function toggleAcc(id,head){
+  let el=document.getElementById(id);
+  let isHidden=el.classList.contains("hidden");
+  el.classList.toggle("hidden");
+  if(head) head.classList.toggle("open",isHidden);
+  // Quand on ouvre la case 3, on rafraîchit le titre
+  if(id==="acc3" && isHidden) document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();
+}
+function openAcc(id){
+  let el=document.getElementById(id);
+  if(el && el.classList.contains("hidden")){
+    el.classList.remove("hidden");
+    let head=el.previousElementSibling;
+    if(head) head.classList.add("open");
+  }
+}
 function show(id){
 ["home","classes","espace"].forEach(x=>document.getElementById(x).classList.add("hidden"));
 document.getElementById(id).classList.remove("hidden");
@@ -253,6 +287,7 @@ let r=document.getElementById("role").value;
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("dash").classList.remove("hidden");
 document.getElementById("welcome").innerText = r==="directeur" ? "👋 Bonjour Directeur - Vous voyez toute l'école" : "👋 Bonjour Professeur - Vos classes";
+// Tout reste fermé au départ, comme demandé
 loadMatieres(); render();
 }
 function logout(){document.getElementById("loginBox").classList.remove("hidden");document.getElementById("dash").classList.add("hidden");document.getElementById("pass").value="";}
@@ -378,7 +413,6 @@ function voirMoyenneGenerale(){
   });
   document.getElementById("moyenneGeneraleBox").innerHTML=html;
 }
-// === 2. BULLETIN - AVEC LOGO EN HAUT ===
 function voirBulletin(nom){
   let c=getClasse(); let periode=getPeriode(); let sur=getSur(c);
   let matieres=getAllMatieres(c);
