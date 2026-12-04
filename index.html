@@ -453,4 +453,69 @@ if(isPrimaire(c)){
   tbody.innerHTML=roster.map((nom,i)=>{
     let val = notes[nom]?.comp || "";
     let moy=(val!==""&&!isNaN(val)) ? Number(val).toFixed(2) : "-";
-    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${val}" ${dis} onchange="upd('${nom.replace(/'/g,"\\'")}', 'comp', this.value)" style="width:80px;padding:8px"></td><td><b>${moy}</b></td><td><button ${dis} onclick="del('${nom.replace(/'/g,"\\'")}')" style="border:none;background:none
+    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${val}" ${dis} onchange="upd('${nom.replace(/'/g,"\\'")}', 'comp', this.value)" style="width:80px;padding:8px"></td><td><b>${moy}</b></td><td><button ${dis} onclick="del('${nom.replace(/'/g,"\\'")}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
+  }).join("") || `<tr><td colspan="4">Aucun élève en ${c}.</td></tr>`;
+} else {
+  thead.innerHTML=`<th>Élève</th><th>D1</th><th>D2</th><th>Exam</th><th>Moy.</th><th></th>`;
+  tbody.innerHTML=roster.map((nom,i)=>{
+    let o=notes[nom]||{};
+    let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number);
+    let moy=vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2) : "-";
+    let esc=nom.replace(/'/g,"\\'");
+    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${o.d1||""}" ${dis} onchange="upd('${esc}','d1',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${o.d2||""}" ${dis} onchange="upd('${esc}','d2',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${o.ex||""}" ${dis} onchange="upd('${esc}','ex',this.value)" style="width:55px;padding:6px"></td><td><b>${moy}</b></td><td><button ${dis} onclick="del('${esc}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
+  }).join("") || `<tr><td colspan="6">Aucun élève en ${c}.</td></tr>`;
+}
+document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${roster.length}`;
+}
+function upd(nom,field,val){
+  if(!canEdit()){alert("🔒 Verrouillé GLOBAL : Tu peux VOIR mais tu NE PEUX PAS MODIFIER.");render();return;}
+  let c=getClasse(); let sur=getSur(c);
+  if(val!=="" && val!==null){
+    let n=Number(val);
+    if(isNaN(n) || n<0 || n>sur){ alert("⚠️ En "+c+" les notes sont sur "+sur); render(); return; }
+  }
+  let notes=getNotes(); if(!notes[nom]) notes[nom]={}; notes[nom][field]=val; setNotes(notes); render();
+}
+function del(nom){
+  if(!canEdit()){alert("🔒 Verrouillé GLOBAL.");return;}
+  if(!confirm("Retirer "+nom+" ?"))return;
+  let roster=getRoster().filter(x=>x!==nom); setRoster(roster); render();
+}
+function saveNotes(){ if(!canEdit()){alert("🔒 Verrouillé GLOBAL.");return;} alert("✅ Notes enregistrées !"); }
+function clearAll(){ if(!canEdit()){alert("🔒 Verrouillé GLOBAL.");return;} if(!confirm("Effacer les notes ?"))return; localStorage.removeItem(getKey()); render(); }
+function clearRoster(){ if(!canEdit()){alert("🔒 Verrouillé GLOBAL.");return;} if(!confirm("Supprimer TOUS les élèves ?"))return; localStorage.removeItem(getRosterKey()); render(); }
+function voirMoyenneGenerale(){
+  let c=getClasse(); let periode=getPeriode(); let sur=getSur(c);
+  let rows=calculerGenerale(c,periode);
+  if(!rows.length){document.getElementById("moyenneGeneraleBox").innerHTML="<p class='small'>Aucun élève.</p>";return;}
+  let html=`<p class="small"><b>Classement ${c} - ${periode}</b></p>`;
+  rows.forEach((r,i)=>{
+    let app=getAppreciation(r.gen); let color = r.gen===null ? "#666" : r.gen>=10 ? "#166534" : "#991b1b"; let esc=r.nom.replace(/'/g,"\\'");
+    html+=`<div class="gen-card"><b class="nom">🏅 ${r.gen===null?"-":i+1} - ${r.nom}</b><div class="moy" style="color:${color}">${r.gen===null?"Aucune note":r.gen.toFixed(2)+" / "+sur} - ${app}</div><button class="btn-small" style="background:#1e40af;color:white;margin-top:8px" onclick="voirBulletin('${esc}')">📄 Voir son Bulletin</button></div>`;
+  });
+  document.getElementById("moyenneGeneraleBox").innerHTML=html;
+}
+function voirBulletin(nom){
+  let c=getClasse(); let periode=getPeriode(); let sur=getSur(c);
+  let matieres=getAllMatieres(c); let rows=calculerGenerale(c,periode);
+  let idx=rows.findIndex(r=>r.nom===nom); let genObj=rows[idx]||{gen:null}; let gen=genObj.gen; let rang = gen===null ? "-" : idx+1;
+  let html=`<div class="bulletin"><div class="bulletin-logo"><img src="Logo.jpg" alt="Vérité"></div><h3>COMPLEXE SCOLAIRE VÉRITÉ</h3><div class="head"><span style="color:#dc2626;font-weight:bold">EXCELLENCE - DISCIPLINE - RÉUSSITE</span><br>Brazzaville - 06 655 59 20<br><b>BULLETIN DE NOTES - Année 2026-2027</b></div><p><b>Élève :</b> ${nom}<br><b>Classe :</b> ${c}<br><b>Période :</b> ${periode}<br><b>Notes sur :</b> ${sur}</p><div class="table-wrap"><table><thead><tr>`;
+  if(isPrimaire(c)){
+    html+=`<th>Matière</th><th>Composition</th><th>Moy.</th></tr></thead><tbody>`;
+    matieres.forEach(m=>{ let moy=getMoyenneMatiere(c,periode,m,nom); html+=`<tr><td>${m}</td><td>${moy===null?"-":moy.toFixed(2)}</td><td><b>${moy===null?"-":moy.toFixed(2)}</b></td></tr>`; });
+    html+=`</tbody></table></div>`;
+  } else {
+    html+=`<th>Matière</th><th>D1</th><th>D2</th><th>Exam</th><th>Moy.</th><th>Coeff</th><th>Points</th></tr></thead><tbody>`;
+    let totalPoints=0, totalCoeff=0;
+    matieres.forEach(m=>{ let notes=getNotesFor(c,periode,m); let o=notes[nom]||{}; let moy=getMoyenneMatiere(c,periode,m,nom); let coeff=COEFF[c][m]||1; let pts = moy===null ? "-" : (moy*coeff).toFixed(2); if(moy!==null){totalPoints+=moy*coeff; totalCoeff+=coeff;} html+=`<tr><td>${m}</td><td>${o.d1||"-"}</td><td>${o.d2||"-"}</td><td>${o.ex||"-"}</td><td><b>${moy===null?"-":moy.toFixed(2)}</b></td><td>${coeff}</td><td>${pts}</td></tr>`; });
+    html+=`<tr><td><b>TOTAL</b></td><td colspan="4"></td><td><b>${totalCoeff}</b></td><td><b>${totalPoints.toFixed(2)}</b></td></tr></tbody></table></div>`;
+  }
+  let app=getAppreciation(gen); let color=gen===null?"#666":gen>=10?"#166534":"#991b1b";
+  html+=`<div style="margin-top:12px;background:#eff6ff;padding:12px;border-radius:10px"><b>Moyenne Générale : <span style="color:${color}">${gen===null?"-":gen.toFixed(2)+" / "+sur}</span></b><br><b>Rang : ${rang} / ${rows.length}</b><br><b>Appréciation : ${app}</b></div><div class="sign"><div>Le Directeur<br><br>________________</div><div>Le Professeur<br><br>________________</div><div>Parent / Tuteur<br><br>________________</div></div><div class="no-print" style="margin-top:15px;display:flex;gap:8px"><button class="btn-small" style="background:#16a34a;color:white;flex:1" onclick="window.print()">🖨️ Imprimer / PDF</button><button class="btn-small" style="background:#6b7280;color:white;flex:1" onclick="document.getElementById('bulletinBox').innerHTML=''">Fermer</button></div></div>`;
+  document.getElementById("bulletinBox").innerHTML=html;
+  document.getElementById("bulletinBox").scrollIntoView({behavior:"smooth"});
+}
+loadMatieres();
+</script>
+</body>
+</html>
