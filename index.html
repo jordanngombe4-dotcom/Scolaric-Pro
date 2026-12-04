@@ -118,9 +118,10 @@ th{background:#1e40af;color:white}
 </div>
 
 <div class="box">
-<h3>2. Ajouter un Élève</h3>
+<h3>2. Ajouter un Élève - UNE SEULE FOIS</h3>
+<p class="small">Tu l'ajoutes ici, il apparaît automatiquement dans TOUTES les matières de cette classe.</p>
 <input id="nomEleve" placeholder="Nom et Prénom de l'élève ex: Ngombe Jordan">
-<button class="action green" onclick="addEleve()">+ Ajouter Élève</button>
+<button class="action green" onclick="addEleve()">+ Ajouter Élève à la Classe</button>
 </div>
 
 <div class="box">
@@ -133,7 +134,8 @@ th{background:#1e40af;color:white}
 </table>
 </div>
 <button class="action" onclick="saveNotes()">💾 Enregistrer les Notes</button>
-<button class="action red" onclick="clearAll()">🗑️ Effacer cette période</button>
+<button class="action red" onclick="clearAll()">🗑️ Effacer les notes de cette matière / période</button>
+<button class="action gray" onclick="clearRoster()">🗑️ Supprimer tous les élèves de cette classe</button>
 <div id="moyGen" style="margin-top:15px"></div>
 </div>
 </div>
@@ -162,6 +164,15 @@ const PRIMAIRES=["CP1","CP2","CE1","CE2","CM1","CM2"];
 function isPrimaire(c){return PRIMAIRES.includes(c);}
 function getSur(c){return (["CP1","CP2","CE1"].includes(c))?10:20;}
 function getPeriode(){let c=document.getElementById("classe").value; return isPrimaire(c) ? document.getElementById("mois").value : document.getElementById("trim").value;}
+function getClasse(){return document.getElementById("classe").value;}
+// NOUVEAU : Liste des élèves = par CLASSE (pas par matière)
+function getRosterKey(){return "verite_roster_"+getClasse();}
+function getRoster(){return JSON.parse(localStorage.getItem(getRosterKey())||"[]");}
+function setRoster(list){localStorage.setItem(getRosterKey(),JSON.stringify(list));}
+// Notes = par CLASSE + PERIODE + MATIERE
+function getKey(){return "verite_notes_"+getClasse()+"_"+getPeriode()+"_"+document.getElementById("matiere").value;}
+function getNotes(){return JSON.parse(localStorage.getItem(getKey())||"{}");}
+function setNotes(obj){localStorage.setItem(getKey(),JSON.stringify(obj));}
 function show(id){
 ["home","classes","espace"].forEach(x=>document.getElementById(x).classList.add("hidden"));
 document.getElementById(id).classList.remove("hidden");
@@ -177,9 +188,8 @@ document.getElementById("welcome").innerText = r==="directeur" ? "👋 Bonjour D
 loadMatieres(); render();
 }
 function logout(){document.getElementById("loginBox").classList.remove("hidden");document.getElementById("dash").classList.add("hidden");document.getElementById("pass").value="";}
-function getKey(){return "verite_"+document.getElementById("classe").value+"_"+getPeriode()+"_"+document.getElementById("matiere").value;}
 function loadMatieres(){
-let c=document.getElementById("classe").value;
+let c=getClasse();
 let sel=document.getElementById("matiere");
 let list = isPrimaire(c) ? MATIERES_PRIMAIRE : Object.keys(COEFF[c]||{});
 if(c==="CM2") list=["Français","Mathématiques","Étude du Milieu","EPS"];
@@ -198,7 +208,7 @@ document.getElementById("titreClasse").innerText = c+" - "+getPeriode();
 render();
 }
 function updateCoeffInfo(){
-let c=document.getElementById("classe").value;
+let c=getClasse();
 let coeff = COEFF[c] ? COEFF[c][document.getElementById("matiere").value] : null;
 let sur = getSur(c);
 let periode = isPrimaire(c) ? "Composition de "+getPeriode()+" - Année Octobre à Juin" : getPeriode()+" - D1, D2, Examen";
@@ -206,48 +216,54 @@ document.getElementById("coeffInfo").innerText = `Classe ${c} - ${periode} - Not
 }
 document.getElementById("matiere")?.addEventListener("change",()=>{updateCoeffInfo();render();});
 document.getElementById("classe")?.addEventListener("change",loadMatieres);
-document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=document.getElementById("classe").value+" - "+getPeriode();document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";render();});
-document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=document.getElementById("classe").value+" - "+getPeriode();render();});
+document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";render();});
+document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();render();});
 function addEleve(){
 let n=document.getElementById("nomEleve").value.trim();
 if(!n){alert("Écris le nom de l'élève");return;}
-let k=getKey(); let data=JSON.parse(localStorage.getItem(k)||"[]");
-if(isPrimaire(document.getElementById("classe").value)){ data.push({nom:n, comp:""}); }
-else { data.push({nom:n,d1:"",d2:"",ex:""}); }
-localStorage.setItem(k,JSON.stringify(data));
-document.getElementById("nomEleve").value=""; render();
+let roster=getRoster();
+if(roster.includes(n)){alert("Cet élève est déjà dans la classe "+getClasse());return;}
+roster.push(n);
+setRoster(roster);
+document.getElementById("nomEleve").value="";
+alert("✅ "+n+" ajouté en "+getClasse()+" ! Il apparaît maintenant dans TOUTES les matières.");
+render();
 }
 function render(){
-let c=document.getElementById("classe").value;
-let k=getKey(); let data=JSON.parse(localStorage.getItem(k)||"[]");
+let c=getClasse();
+let roster=getRoster();
+let notes=getNotes();
 let tbody=document.getElementById("liste");
 let thead=document.getElementById("theadRow");
 if(!tbody) return;
 let sur=getSur(c);
 if(isPrimaire(c)){
   thead.innerHTML=`<th>Élève</th><th>Composition ${getPeriode()}</th><th>Moy. Matière</th><th></th>`;
-  tbody.innerHTML=data.map((e,i)=>{
-    let moy=(e.comp!==""&&!isNaN(e.comp)) ? Number(e.comp).toFixed(2) : "-";
-    return `<tr><td style="text-align:left;min-width:130px">${e.nom}</td><td><input type="number" min="0" max="${sur}" value="${e.comp}" onchange="upd(${i},'comp',this.value)" style="width:80px;padding:8px"></td><td><b>${moy}</b></td><td><button onclick="del(${i})" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
-  }).join("") || `<tr><td colspan="4">Aucun élève. Ajoute un élève ci-dessus.</td></tr>`;
+  tbody.innerHTML=roster.map((nom,i)=>{
+    let val = notes[nom]?.comp || "";
+    let moy=(val!==""&&!isNaN(val)) ? Number(val).toFixed(2) : "-";
+    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${val}" onchange="upd('${nom.replace(/'/g,"\\'")}', 'comp', this.value)" style="width:80px;padding:8px"></td><td><b>${moy}</b></td><td><button onclick="del('${nom.replace(/'/g,"\\'")}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
+  }).join("") || `<tr><td colspan="4">Aucun élève en ${c}. Ajoute un élève ci-dessus, il apparaîtra dans toutes les matières.</td></tr>`;
   let total=0,count=0;
-  data.forEach(e=>{if(e.comp!==""&&!isNaN(e.comp)){total+=Number(e.comp);count++;}});
-  document.getElementById("moyGen").innerHTML = count? `<div class="box" style="background:#eff6ff"><b>Moyenne de la classe en ${document.getElementById("matiere").value} - ${getPeriode()} : ${(total/count).toFixed(2)} / ${sur}</b><br><span class="small">Nombre d'élèves : ${count} - Année Octobre à Juin</span></div>` : "";
+  roster.forEach(nom=>{let v=notes[nom]?.comp; if(v!==""&&v!==undefined&&!isNaN(v)){total+=Number(v);count++;}});
+  document.getElementById("moyGen").innerHTML = count? `<div class="box" style="background:#eff6ff"><b>Moyenne de la classe en ${document.getElementById("matiere").value} - ${getPeriode()} : ${(total/count).toFixed(2)} / ${sur}</b><br><span class="small">Nombre d'élèves : ${roster.length} - Année Octobre à Juin</span></div>` : "";
 } else {
   thead.innerHTML=`<th>Élève</th><th>D1</th><th>D2</th><th>Examen</th><th>Moy. Matière</th><th></th>`;
-  tbody.innerHTML=data.map((e,i)=>{
-    let vals=[e.d1,e.d2,e.ex].filter(v=>v!==""&&!isNaN(v)).map(Number);
+  tbody.innerHTML=roster.map((nom,i)=>{
+    let o=notes[nom]||{};
+    let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number);
     let moy=vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2) : "-";
-    return `<tr><td style="text-align:left;min-width:130px">${e.nom}</td><td><input type="number" min="0" max="${sur}" value="${e.d1}" onchange="upd(${i},'d1',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${e.d2}" onchange="upd(${i},'d2',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${e.ex}" onchange="upd(${i},'ex',this.value)" style="width:55px;padding:6px"></td><td><b>${moy}</b></td><td><button onclick="del(${i})" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
-  }).join("") || `<tr><td colspan="6">Aucun élève. Ajoute un élève ci-dessus.</td></tr>`;
+    let esc=nom.replace(/'/g,"\\'");
+    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${o.d1||""}" onchange="upd('${esc}','d1',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${o.d2||""}" onchange="upd('${esc}','d2',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${o.ex||""}" onchange="upd('${esc}','ex',this.value)" style="width:55px;padding:6px"></td><td><b>${moy}</b></td><td><button onclick="del('${esc}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
+  }).join("") || `<tr><td colspan="6">Aucun élève en ${c}. Ajoute un élève ci-dessus, il apparaîtra dans toutes les matières.</td></tr>`;
   let total=0, count=0;
-  data.forEach(e=>{let vals=[e.d1,e.d2,e.ex].filter(v=>v!==""&&!isNaN(v)).map(Number); if(vals.length){total+=vals.reduce((a,b)=>a+b,0)/vals.length; count++;}});
-  document.getElementById("moyGen").innerHTML = count? `<div class="box" style="background:#eff6ff"><b>Moyenne de la classe en ${document.getElementById("matiere").value} : ${(total/count).toFixed(2)} / ${sur}</b><br><span class="small">Nombre d'élèves : ${count}</span></div>` : "";
+  roster.forEach(nom=>{let o=notes[nom]||{};let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number); if(vals.length){total+=vals.reduce((a,b)=>a+b,0)/vals.length; count++;}});
+  document.getElementById("moyGen").innerHTML = count? `<div class="box" style="background:#eff6ff"><b>Moyenne de la classe en ${document.getElementById("matiere").value} : ${(total/count).toFixed(2)} / ${sur}</b><br><span class="small">Nombre d'élèves : ${roster.length}</span></div>` : "";
 }
-document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value}`;
+document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves dans la classe : ${roster.length}`;
 }
-function upd(i,field,val){
-  let c=document.getElementById("classe").value;
+function upd(nom,field,val){
+  let c=getClasse();
   let sur=getSur(c);
   if(val!=="" && val!==null){
     let n=Number(val);
@@ -257,12 +273,25 @@ function upd(i,field,val){
       return;
     }
   }
-  let k=getKey();let data=JSON.parse(localStorage.getItem(k)||"[]");
-  data[i][field]=val;localStorage.setItem(k,JSON.stringify(data));render();
+  let notes=getNotes();
+  if(!notes[nom]) notes[nom]={};
+  notes[nom][field]=val; setNotes(notes); render();
 }
-function del(i){if(!confirm("Supprimer cet élève ?"))return;let k=getKey();let data=JSON.parse(localStorage.getItem(k)||"[]");data.splice(i,1);localStorage.setItem(k,JSON.stringify(data));render();}
+function del(nom){
+  if(!confirm("Retirer "+nom+" de la classe "+getClasse()+" ? Il sera retiré de toutes les matières."))return;
+  let roster=getRoster().filter(x=>x!==nom);
+  setRoster(roster);
+  render();
+}
 function saveNotes(){alert("✅ Notes enregistrées !");}
-function clearAll(){if(!confirm("Effacer toutes les notes de cette période ?"))return;localStorage.removeItem(getKey());render();}
+function clearAll(){
+  if(!confirm("Effacer les notes de "+document.getElementById("matiere").value+" pour "+getPeriode()+" ? Les élèves restent dans la classe."))return;
+  localStorage.removeItem(getKey()); render();
+}
+function clearRoster(){
+  if(!confirm("Supprimer TOUS les élèves de "+getClasse()+" ? Attention, c'est définitif."))return;
+  localStorage.removeItem(getRosterKey()); render();
+}
 loadMatieres();
 </script>
 </body>
