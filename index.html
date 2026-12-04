@@ -57,6 +57,11 @@ th{background:#1e40af;color:white}
 .lock-badge{display:inline-block;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:13px;margin-top:8px}
 .lock-badge.locked{background:#fee2e2;color:#991b1b}
 .lock-badge.unlocked{background:#dcfce7;color:#166534}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stat-card{background:#eff6ff;border-radius:12px;padding:12px;text-align:center}
+.stat-card b{font-size:22px;display:block;color:#1e40af}
+.stat-card span{font-size:12px;color:#666}
+.stat-class{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:8px;border-left:5px solid #1e40af}
 .btn-small{padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
 .hidden{display:none}
 .small{font-size:13px;color:#666;line-height:1.6}
@@ -184,12 +189,21 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<!-- 5. DIRECTEUR SEUL : VERROUILLAGE -->
 <div class="box no-print" id="boxLock" style="border:2px solid #dc2626">
 <div class="acc-head" onclick="toggleAcc('acc5',this)"><h3>5. 🔒 Verrouillage - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc5" class="acc-body hidden">
 <p class="small">Le Directeur verrouille les notes de <b id="lockClasseInfo"></b> quand le prof a fini. Après verrouillage, le Prof ne peut plus modifier, effacer ou ajouter d'élève. Seul le Directeur peut déverrouiller.</p>
 <div id="lockBtnBox"></div>
+</div>
+</div>
+
+<!-- 6. B : STATISTIQUES ECOLE - DIRECTEUR SEUL -->
+<div class="box no-print" id="boxStats" style="border:2px solid #1e40af">
+<div class="acc-head" onclick="toggleAcc('acc6',this)"><h3>6. 📊 Statistiques de toute l'école - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
+<div id="acc6" class="acc-body hidden">
+<p class="small">Le Directeur voit toute l'école en 1 clic : Primaire (mois choisi) + Collège / Lycée (trimestre choisi).<br>Pour changer la période, retourne en <b>1. Choisir la Classe</b> et change le Mois / Trimestre.</p>
+<button class="action" style="background:#1e40af" onclick="voirStatsEcole()">📊 Voir les Statistiques de toute l'école</button>
+<div id="statsEcoleBox"></div>
 </div>
 </div>
 
@@ -203,6 +217,7 @@ th{background:#1e40af;color:white}
 
 <script>
 let currentRole="prof";
+const ALL_CLASSES=["CP1","CP2","CE1","CE2","CM1","CM2","6ème","5ème","4ème","3ème","Seconde A","Seconde C","Première A","Première D","Terminale A","Terminale D"];
 const COEFF = {
 "CP1":{},"CP2":{},"CE1":{},"CE2":{},"CM1":{},
 "CM2":{"Français":4,"Mathématiques":4,"Étude du Milieu":3,"EPS":1},
@@ -222,13 +237,13 @@ const PRIMAIRES=["CP1","CP2","CE1","CE2","CM1","CM2"];
 function isPrimaire(c){return PRIMAIRES.includes(c);}
 function getSur(c){return (["CP1","CP2","CE1"].includes(c))?10:20;}
 function getPeriode(){let c=document.getElementById("classe").value; return isPrimaire(c) ? document.getElementById("mois").value : document.getElementById("trim").value;}
+function getPeriodeForClasse(c){ return isPrimaire(c) ? document.getElementById("mois").value : document.getElementById("trim").value; }
 function getClasse(){return document.getElementById("classe").value;}
 function getAllMatieres(c){
   if(c==="CM2") return ["Français","Mathématiques","Étude du Milieu","EPS"];
   if(isPrimaire(c)) return MATIERES_PRIMAIRE;
   return Object.keys(COEFF[c]||{});
 }
-// === VERROUILLAGE ===
 function getLockKey(){return "verite_lock_"+getClasse()+"_"+getPeriode();}
 function isLocked(){return localStorage.getItem(getLockKey())==="1";}
 function canEdit(){ if(!isLocked()) return true; return currentRole==="directeur"; }
@@ -237,14 +252,13 @@ function renderLock(){
   let info=getClasse()+" - "+getPeriode();
   document.getElementById("lockClasseInfo").innerText=info;
   document.getElementById("lockStatus").innerHTML = locked ? `<span class="lock-badge locked">🔒 VERROUILLÉ - ${info} - Seul le Directeur peut modifier</span>` : `<span class="lock-badge unlocked">🔓 OUVERT - ${info} - Le Prof peut mettre les notes</span>`;
-  // Case 5 visible seulement pour Directeur
   document.getElementById("boxLock").style.display = currentRole==="directeur" ? "block" : "none";
+  document.getElementById("boxStats").style.display = currentRole==="directeur" ? "block" : "none";
   if(currentRole==="directeur"){
     document.getElementById("lockBtnBox").innerHTML = locked
       ? `<button class="action green" onclick="toggleLock()">🔓 Déverrouiller les notes de ${info}</button><p class="small">Tu vas permettre au Prof de corriger à nouveau.</p>`
       : `<button class="action red" onclick="toggleLock()">🔒 Verrouiller les notes de ${info}</button><p class="small">Après ça, le Prof ne pourra plus toucher aux notes.</p>`;
   }
-  // Boutons bloqués si verrouillé et prof
   let blocked = locked && currentRole!=="directeur";
   ["btnAddEleve","btnSave","btnClear","btnClearRoster"].forEach(id=>{
     let b=document.getElementById(id); if(b) b.disabled=blocked;
@@ -264,6 +278,73 @@ function toggleLock(){
     alert("✅ Notes déverrouillées ! Le Prof peut corriger.");
   }
   renderLock(); render();
+}
+// === B : STATISTIQUES ECOLE ===
+function getRosterForClasse(c){return JSON.parse(localStorage.getItem("verite_roster_"+c)||"[]");}
+function calculerGeneralePourClasse(c,periode){
+  let roster=getRosterForClasse(c); let matieres=getAllMatieres(c);
+  let res=[];
+  roster.forEach(nom=>{
+    let totalPoints=0,totalCoeff=0,nbMat=0,totalSimple=0;
+    matieres.forEach(m=>{
+      let moy=getMoyenneMatiere(c,periode,m,nom);
+      if(moy!==null){
+        let coeff=COEFF[c]&&COEFF[c][m]?COEFF[c][m]:1;
+        if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){totalSimple+=moy;nbMat++;}
+        else {totalPoints+=moy*coeff;totalCoeff+=coeff;}
+      }
+    });
+    let gen=null;
+    if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){ if(nbMat) gen=totalSimple/nbMat; }
+    else { if(totalCoeff) gen=totalPoints/totalCoeff; }
+    res.push({nom,gen});
+  });
+  return res;
+}
+function voirStatsEcole(){
+  if(currentRole!=="directeur"){alert("Seul le Directeur peut voir les statistiques de toute l'école.");return;}
+  let mois=document.getElementById("mois").value;
+  let trim=document.getElementById("trim").value;
+  let totalEleves=0, totalAvecNotes=0, sommeGen=0, totalAdmis=0, totalNonAdmis=0;
+  let parClasse=[];
+  let meilleure=null;
+  ALL_CLASSES.forEach(c=>{
+    let periode=getPeriodeForClasse(c);
+    let rows=calculerGeneralePourClasse(c,periode);
+    let avecNotes=rows.filter(r=>r.gen!==null);
+    let moyClasse = avecNotes.length ? avecNotes.reduce((a,b)=>a+b.gen,0)/avecNotes.length : null;
+    let admis = avecNotes.filter(r=>r.gen>=10).length;
+    let nonAdmis = avecNotes.filter(r=>r.gen<10).length;
+    let verrouille = localStorage.getItem("verite_lock_"+c+"_"+periode)==="1";
+    totalEleves+=rows.length;
+    totalAvecNotes+=avecNotes.length;
+    sommeGen+=avecNotes.reduce((a,b)=>a+b.gen,0);
+    totalAdmis+=admis; totalNonAdmis+=nonAdmis;
+    if(moyClasse!==null && (!meilleure || moyClasse>meilleure.moy)) meilleure={classe:c,moy:moyClasse};
+    parClasse.push({classe:c,periode,nb:rows.length,avecNotes:avecNotes.length,moy:moyClasse,admis,nonAdmis,verrouille});
+  });
+  let moyEcole = totalAvecNotes ? (sommeGen/totalAvecNotes) : null;
+  let pct = totalAvecNotes ? Math.round(totalAdmis/totalAvecNotes*100) : 0;
+  let html=`<div class="stat-grid">
+    <div class="stat-card"><b>${totalEleves}</b><span>Élèves dans toute l'école</span></div>
+    <div class="stat-card"><b>${moyEcole===null?"-":moyEcole.toFixed(2)}</b><span>Moyenne générale de l'école</span></div>
+    <div class="stat-card" style="background:#dcfce7"><b style="color:#166534">${totalAdmis}</b><span>Admis (≥10)</span></div>
+    <div class="stat-card" style="background:#fee2e2"><b style="color:#991b1b">${totalNonAdmis}</b><span>Non Admis (&lt;10) - ${pct}% de réussite</span></div>
+  </div>`;
+  html+=`<p class="small"><b>🏆 Meilleure classe :</b> ${meilleure? meilleure.classe+" - "+meilleure.moy.toFixed(2) : "-"}</p>`;
+  html+=`<p class="small"><b>Périodes :</b> Primaire = Composition de ${mois} | Collège / Lycée = ${trim}</p>`;
+  parClasse.forEach(p=>{
+    html+=`<div class="stat-class"><b>${p.classe} - ${p.periode}</b> ${p.verrouille?"🔒 Verrouillé":"🔓 Ouvert"}<br><span class="small">Élèves : ${p.nb} | Avec notes : ${p.avecNotes} | Moyenne : ${p.moy===null?"-":p.moy.toFixed(2)} | Admis : ${p.admis} | Non admis : ${p.nonAdmis}</span><br><button class="btn-small" style="background:#1e40af;color:white;margin-top:6px" onclick="allerClasse('${p.classe}')">👉 Ouvrir cette classe</button></div>`;
+  });
+  document.getElementById("statsEcoleBox").innerHTML=html;
+}
+function allerClasse(c){
+  document.getElementById("classe").value=c;
+  loadMatieres();
+  // Ouvre la case 1 pour voir la classe
+  let acc1=document.getElementById("acc1");
+  if(acc1.classList.contains("hidden")){ acc1.classList.remove("hidden"); acc1.previousElementSibling.classList.add("open"); }
+  document.getElementById("acc1").scrollIntoView({behavior:"smooth"});
 }
 function getRosterKey(){return "verite_roster_"+getClasse();}
 function getRoster(){return JSON.parse(localStorage.getItem(getRosterKey())||"[]");}
@@ -287,25 +368,7 @@ function getMoyenneMatiere(c,periode,matiere,nom){
 }
 function getAppreciation(gen){ if(gen===null) return "-"; if(gen>=16) return "Excellent - Félicitations"; if(gen>=14) return "Très Bien"; if(gen>=12) return "Bien"; if(gen>=10) return "Passable - Efforts à poursuivre"; return "Insuffisant - Travail à améliorer"; }
 function calculerGenerale(c,periode){
-  let roster=getRoster(); let matieres=getAllMatieres(c);
-  let res=[];
-  roster.forEach(nom=>{
-    let totalPoints=0,totalCoeff=0,nbMat=0,totalSimple=0;
-    matieres.forEach(m=>{
-      let moy=getMoyenneMatiere(c,periode,m,nom);
-      if(moy!==null){
-        let coeff=COEFF[c]&&COEFF[c][m]?COEFF[c][m]:1;
-        if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){totalSimple+=moy;nbMat++;}
-        else {totalPoints+=moy*coeff;totalCoeff+=coeff;}
-      }
-    });
-    let gen=null;
-    if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){ if(nbMat) gen=totalSimple/nbMat; }
-    else { if(totalCoeff) gen=totalPoints/totalCoeff; }
-    res.push({nom,gen,totalPoints,totalCoeff});
-  });
-  res.sort((a,b)=>(b.gen??-1)-(a.gen??-1));
-  return res;
+  return calculerGeneralePourClasse(c,periode).sort((a,b)=>(b.gen??-1)-(a.gen??-1));
 }
 function toggleAcc(id,head){
   let el=document.getElementById(id);
