@@ -56,6 +56,9 @@ th{background:#1e40af;color:white}
 .lock-badge{display:inline-block;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:13px;margin-top:8px}
 .lock-badge.locked{background:#fee2e2;color:#991b1b}
 .lock-badge.unlocked{background:#dcfce7;color:#166534}
+.role-badge{display:block;padding:10px;border-radius:10px;text-align:center;font-weight:bold;font-size:16px;margin-bottom:10px}
+.role-prof{background:#fef3c7;color:#92400e;border:2px solid #f59e0b}
+.role-dir{background:#dbeafe;color:#1e40af;border:2px solid #1e40af}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .stat-card{background:#eff6ff;border-radius:12px;padding:12px;text-align:center}
 .stat-card b{font-size:22px;display:block;color:#1e40af}
@@ -122,6 +125,7 @@ th{background:#1e40af;color:white}
 
 <div id="dash" class="hidden">
 <div class="box no-print">
+<div id="roleBadge"></div>
 <b id="welcome"></b>
 <p class="small" id="stats"></p>
 <div id="lockStatus"></div>
@@ -242,7 +246,6 @@ function getAllMatieres(c){
   if(isPrimaire(c)) return MATIERES_PRIMAIRE;
   return Object.keys(COEFF[c]||{});
 }
-// === VERROUILLAGE : VOIR OUI, MODIFIER NON POUR LE PROF ===
 function getLockKey(){return "verite_lock_"+getClasse()+"_"+getPeriode();}
 function isLocked(){return localStorage.getItem(getLockKey())==="1";}
 function canEdit(){ if(!isLocked()) return true; return currentRole==="directeur"; }
@@ -250,6 +253,11 @@ function renderLock(){
   let locked=isLocked();
   let info=getClasse()+" - "+getPeriode();
   document.getElementById("lockClasseInfo").innerText=info;
+  if(currentRole==="directeur"){
+    document.getElementById("roleBadge").innerHTML=`<span class="role-badge role-dir">👔 CONNECTÉ EN : DIRECTEUR - Tu peux VOIR et MODIFIER tout</span>`;
+  } else {
+    document.getElementById("roleBadge").innerHTML=`<span class="role-badge role-prof">👨‍🏫 CONNECTÉ EN : PROF - ${locked?"Tu peux VOIR mais tu NE PEUX PAS MODIFIER":"Tu peux VOIR et MODIFIER"}</span>`;
+  }
   if(locked && currentRole!=="directeur"){
     document.getElementById("lockStatus").innerHTML = `<span class="lock-badge locked">🔒 VERROUILLÉ - ${info} - Tu peux VOIR mais tu NE PEUX PAS MODIFIER</span>`;
   } else if(locked){
@@ -392,7 +400,7 @@ if(p!=="1234"){alert("Mot de passe incorrect. Pour tester : 1234");return;}
 currentRole=document.getElementById("role").value;
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("dash").classList.remove("hidden");
-document.getElementById("welcome").innerText = currentRole==="directeur" ? "👋 Bonjour Directeur - Vous pouvez tout voir et tout modifier" : "👋 Bonjour Professeur - Vous pouvez voir, modifier seulement si ouvert";
+document.getElementById("welcome").innerText = currentRole==="directeur" ? "👋 Bonjour Directeur" : "👋 Bonjour Professeur";
 loadMatieres(); render(); renderLock();
 }
 function logout(){document.getElementById("loginBox").classList.remove("hidden");document.getElementById("dash").classList.add("hidden");document.getElementById("pass").value="";}
@@ -428,7 +436,7 @@ document.getElementById("classe")?.addEventListener("change",loadMatieres);
 document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();renderLock();});
 document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();renderLock();});
 function addEleve(){
-if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER. Demande au Directeur de déverrouiller.");return;}
+if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER.");return;}
 let n=document.getElementById("nomEleve").value.trim();
 if(!n){alert("Écris le nom de l'élève");return;}
 let roster=getRoster();
@@ -475,7 +483,7 @@ if(isPrimaire(c)){
 document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${roster.length}`;
 }
 function upd(nom,field,val){
-  if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER. Demande au Directeur de déverrouiller.");render();return;}
+  if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER.");render();return;}
   let c=getClasse();
   let sur=getSur(c);
   if(val!=="" && val!==null){
