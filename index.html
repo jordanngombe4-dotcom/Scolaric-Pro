@@ -36,7 +36,6 @@ th{background:#1e40af;color:white}
 .gen-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:10px;border-left:6px solid #1e40af}
 .gen-card b.nom{font-size:15px;display:block}
 .gen-card .moy{font-size:18px;font-weight:bold}
-.gen-card .detail{font-size:12px;color:#666;line-height:1.6;word-break:break-word}
 .bulletin{background:white;border:2px solid #1e40af;border-radius:15px;padding:18px;margin-top:15px}
 .bulletin h3{text-align:center;color:#1e40af}
 .bulletin .head{text-align:center;line-height:1.6;font-size:13px;margin:10px 0}
@@ -184,7 +183,7 @@ th{background:#1e40af;color:white}
 <div class="acc-head" onclick="toggleAcc('acc4',this)"><h3>4. 📊 Moyenne Générale avec Coefficients</h3><span class="acc-arrow">▼</span></div>
 <div id="acc4" class="acc-body hidden">
 <p class="small">Clique pour voir la moyenne générale de chaque élève pour cette période.</p>
-<button class="action orange" onclick="voirMoyenneGenerale()">📊 Voir les Moyennes Générales</button>
+<button class="action orange" id="btnMoyGen" onclick="voirMoyenneGenerale()">📊 Voir les Moyennes Générales</button>
 <div id="moyenneGeneraleBox"></div>
 </div>
 </div>
@@ -192,16 +191,15 @@ th{background:#1e40af;color:white}
 <div class="box no-print" id="boxLock" style="border:2px solid #dc2626">
 <div class="acc-head" onclick="toggleAcc('acc5',this)"><h3>5. 🔒 Verrouillage - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc5" class="acc-body hidden">
-<p class="small">Le Directeur verrouille les notes de <b id="lockClasseInfo"></b> quand le prof a fini. Après verrouillage, le Prof ne peut plus modifier, effacer ou ajouter d'élève. Seul le Directeur peut déverrouiller.</p>
+<p class="small">Le Directeur verrouille les notes de <b id="lockClasseInfo"></b> quand le prof a fini.<br><b>Verrouillé = Le Prof peut VOIR mais NE PEUT PAS MODIFIER.</b><br><b>Déverrouillé = Le Prof peut VOIR et MODIFIER.</b></p>
 <div id="lockBtnBox"></div>
 </div>
 </div>
 
-<!-- 6. B : STATISTIQUES ECOLE - DIRECTEUR SEUL -->
 <div class="box no-print" id="boxStats" style="border:2px solid #1e40af">
 <div class="acc-head" onclick="toggleAcc('acc6',this)"><h3>6. 📊 Statistiques de toute l'école - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc6" class="acc-body hidden">
-<p class="small">Le Directeur voit toute l'école en 1 clic : Primaire (mois choisi) + Collège / Lycée (trimestre choisi).<br>Pour changer la période, retourne en <b>1. Choisir la Classe</b> et change le Mois / Trimestre.</p>
+<p class="small">Le Directeur voit toute l'école en 1 clic : Primaire (mois choisi) + Collège / Lycée (trimestre choisi).</p>
 <button class="action" style="background:#1e40af" onclick="voirStatsEcole()">📊 Voir les Statistiques de toute l'école</button>
 <div id="statsEcoleBox"></div>
 </div>
@@ -244,6 +242,7 @@ function getAllMatieres(c){
   if(isPrimaire(c)) return MATIERES_PRIMAIRE;
   return Object.keys(COEFF[c]||{});
 }
+// === VERROUILLAGE : VOIR OUI, MODIFIER NON POUR LE PROF ===
 function getLockKey(){return "verite_lock_"+getClasse()+"_"+getPeriode();}
 function isLocked(){return localStorage.getItem(getLockKey())==="1";}
 function canEdit(){ if(!isLocked()) return true; return currentRole==="directeur"; }
@@ -251,35 +250,41 @@ function renderLock(){
   let locked=isLocked();
   let info=getClasse()+" - "+getPeriode();
   document.getElementById("lockClasseInfo").innerText=info;
-  document.getElementById("lockStatus").innerHTML = locked ? `<span class="lock-badge locked">🔒 VERROUILLÉ - ${info} - Seul le Directeur peut modifier</span>` : `<span class="lock-badge unlocked">🔓 OUVERT - ${info} - Le Prof peut mettre les notes</span>`;
+  if(locked && currentRole!=="directeur"){
+    document.getElementById("lockStatus").innerHTML = `<span class="lock-badge locked">🔒 VERROUILLÉ - ${info} - Tu peux VOIR mais tu NE PEUX PAS MODIFIER</span>`;
+  } else if(locked){
+    document.getElementById("lockStatus").innerHTML = `<span class="lock-badge locked">🔒 VERROUILLÉ - ${info} - Le Prof peut VOIR mais PAS MODIFIER - Toi Directeur tu peux tout faire</span>`;
+  } else {
+    document.getElementById("lockStatus").innerHTML = `<span class="lock-badge unlocked">🔓 OUVERT - ${info} - Le Prof peut VOIR et MODIFIER</span>`;
+  }
   document.getElementById("boxLock").style.display = currentRole==="directeur" ? "block" : "none";
   document.getElementById("boxStats").style.display = currentRole==="directeur" ? "block" : "none";
   if(currentRole==="directeur"){
     document.getElementById("lockBtnBox").innerHTML = locked
-      ? `<button class="action green" onclick="toggleLock()">🔓 Déverrouiller les notes de ${info}</button><p class="small">Tu vas permettre au Prof de corriger à nouveau.</p>`
-      : `<button class="action red" onclick="toggleLock()">🔒 Verrouiller les notes de ${info}</button><p class="small">Après ça, le Prof ne pourra plus toucher aux notes.</p>`;
+      ? `<button class="action green" onclick="toggleLock()">🔓 Déverrouiller les notes de ${info}</button><p class="small">Tu vas permettre au Prof de VOIR et MODIFIER à nouveau.</p>`
+      : `<button class="action red" onclick="toggleLock()">🔒 Verrouiller les notes de ${info}</button><p class="small">Après ça, le Prof pourra VOIR mais NE POURRA PLUS MODIFIER.</p>`;
   }
   let blocked = locked && currentRole!=="directeur";
   ["btnAddEleve","btnSave","btnClear","btnClearRoster"].forEach(id=>{
     let b=document.getElementById(id); if(b) b.disabled=blocked;
   });
-  document.getElementById("lockMsgEleve").innerText = blocked ? "🔒 Verrouillé par le Directeur. Tu ne peux pas ajouter d'élève." : "";
+  document.getElementById("lockMsgEleve").innerText = blocked ? "🔒 Verrouillé : Tu peux voir mais tu ne peux pas ajouter d'élève." : "";
+  document.getElementById("stats").innerText = `Classe : ${getClasse()} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${getRoster().length}`;
 }
 function toggleLock(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut verrouiller / déverrouiller.");return;}
   let locked=isLocked();
   if(!locked){
-    if(!confirm("🔒 Verrouiller les notes de "+getClasse()+" - "+getPeriode()+" ?\nLe Prof ne pourra plus les modifier."))return;
+    if(!confirm("🔒 Verrouiller les notes de "+getClasse()+" - "+getPeriode()+" ?\nLe Prof pourra VOIR mais NE POURRA PLUS MODIFIER."))return;
     localStorage.setItem(getLockKey(),"1");
-    alert("✅ Notes verrouillées ! Le Prof ne peut plus modifier.");
+    alert("✅ Notes verrouillées ! Le Prof peut VOIR mais NE PEUT PLUS MODIFIER.");
   } else {
-    if(!confirm("🔓 Déverrouiller les notes de "+getClasse()+" - "+getPeriode()+" ?\nLe Prof pourra à nouveau modifier."))return;
+    if(!confirm("🔓 Déverrouiller les notes de "+getClasse()+" - "+getPeriode()+" ?\nLe Prof pourra à nouveau VOIR et MODIFIER."))return;
     localStorage.removeItem(getLockKey());
-    alert("✅ Notes déverrouillées ! Le Prof peut corriger.");
+    alert("✅ Notes déverrouillées ! Le Prof peut VOIR et MODIFIER.");
   }
   renderLock(); render();
 }
-// === B : STATISTIQUES ECOLE ===
 function getRosterForClasse(c){return JSON.parse(localStorage.getItem("verite_roster_"+c)||"[]");}
 function calculerGeneralePourClasse(c,periode){
   let roster=getRosterForClasse(c); let matieres=getAllMatieres(c);
@@ -334,14 +339,13 @@ function voirStatsEcole(){
   html+=`<p class="small"><b>🏆 Meilleure classe :</b> ${meilleure? meilleure.classe+" - "+meilleure.moy.toFixed(2) : "-"}</p>`;
   html+=`<p class="small"><b>Périodes :</b> Primaire = Composition de ${mois} | Collège / Lycée = ${trim}</p>`;
   parClasse.forEach(p=>{
-    html+=`<div class="stat-class"><b>${p.classe} - ${p.periode}</b> ${p.verrouille?"🔒 Verrouillé":"🔓 Ouvert"}<br><span class="small">Élèves : ${p.nb} | Avec notes : ${p.avecNotes} | Moyenne : ${p.moy===null?"-":p.moy.toFixed(2)} | Admis : ${p.admis} | Non admis : ${p.nonAdmis}</span><br><button class="btn-small" style="background:#1e40af;color:white;margin-top:6px" onclick="allerClasse('${p.classe}')">👉 Ouvrir cette classe</button></div>`;
+    html+=`<div class="stat-class"><b>${p.classe} - ${p.periode}</b> ${p.verrouille?"🔒 Verrouillé - Prof voit mais ne modifie pas":"🔓 Ouvert - Prof voit et modifie"}<br><span class="small">Élèves : ${p.nb} | Avec notes : ${p.avecNotes} | Moyenne : ${p.moy===null?"-":p.moy.toFixed(2)} | Admis : ${p.admis} | Non admis : ${p.nonAdmis}</span><br><button class="btn-small" style="background:#1e40af;color:white;margin-top:6px" onclick="allerClasse('${p.classe}')">👉 Ouvrir cette classe (Directeur)</button></div>`;
   });
   document.getElementById("statsEcoleBox").innerHTML=html;
 }
 function allerClasse(c){
   document.getElementById("classe").value=c;
   loadMatieres();
-  // Ouvre la case 1 pour voir la classe
   let acc1=document.getElementById("acc1");
   if(acc1.classList.contains("hidden")){ acc1.classList.remove("hidden"); acc1.previousElementSibling.classList.add("open"); }
   document.getElementById("acc1").scrollIntoView({behavior:"smooth"});
@@ -388,7 +392,7 @@ if(p!=="1234"){alert("Mot de passe incorrect. Pour tester : 1234");return;}
 currentRole=document.getElementById("role").value;
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("dash").classList.remove("hidden");
-document.getElementById("welcome").innerText = currentRole==="directeur" ? "👋 Bonjour Directeur - Vous voyez toute l'école - Vous pouvez verrouiller les notes" : "👋 Bonjour Professeur - Vos classes";
+document.getElementById("welcome").innerText = currentRole==="directeur" ? "👋 Bonjour Directeur - Vous pouvez tout voir et tout modifier" : "👋 Bonjour Professeur - Vous pouvez voir, modifier seulement si ouvert";
 loadMatieres(); render(); renderLock();
 }
 function logout(){document.getElementById("loginBox").classList.remove("hidden");document.getElementById("dash").classList.add("hidden");document.getElementById("pass").value="";}
@@ -424,7 +428,7 @@ document.getElementById("classe")?.addEventListener("change",loadMatieres);
 document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();renderLock();});
 document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();renderLock();});
 function addEleve(){
-if(!canEdit()){alert("🔒 Notes verrouillées par le Directeur. Tu ne peux pas ajouter d'élève. Demande au Directeur de déverrouiller.");return;}
+if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER. Demande au Directeur de déverrouiller.");return;}
 let n=document.getElementById("nomEleve").value.trim();
 if(!n){alert("Écris le nom de l'élève");return;}
 let roster=getRoster();
@@ -471,7 +475,7 @@ if(isPrimaire(c)){
 document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${roster.length}`;
 }
 function upd(nom,field,val){
-  if(!canEdit()){alert("🔒 Notes verrouillées par le Directeur. Demande au Directeur de déverrouiller pour corriger.");render();return;}
+  if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER. Demande au Directeur de déverrouiller.");render();return;}
   let c=getClasse();
   let sur=getSur(c);
   if(val!=="" && val!==null){
@@ -487,23 +491,23 @@ function upd(nom,field,val){
   notes[nom][field]=val; setNotes(notes); render();
 }
 function del(nom){
-  if(!canEdit()){alert("🔒 Verrouillé par le Directeur.");return;}
+  if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER.");return;}
   if(!confirm("Retirer "+nom+" de la classe "+getClasse()+" ? Il sera retiré de toutes les matières."))return;
   let roster=getRoster().filter(x=>x!==nom);
   setRoster(roster);
   render();
 }
 function saveNotes(){
-  if(!canEdit()){alert("🔒 Verrouillé par le Directeur.");return;}
+  if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER.");return;}
   alert("✅ Notes enregistrées !");
 }
 function clearAll(){
-  if(!canEdit()){alert("🔒 Verrouillé par le Directeur.");return;}
+  if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER.");return;}
   if(!confirm("Effacer les notes de "+document.getElementById("matiere").value+" pour "+getPeriode()+" ? Les élèves restent dans la classe."))return;
   localStorage.removeItem(getKey()); render();
 }
 function clearRoster(){
-  if(!canEdit()){alert("🔒 Verrouillé par le Directeur.");return;}
+  if(!canEdit()){alert("🔒 Verrouillé : Tu peux VOIR mais tu NE PEUX PAS MODIFIER.");return;}
   if(!confirm("Supprimer TOUS les élèves de "+getClasse()+" ? Attention, c'est définitif."))return;
   localStorage.removeItem(getRosterKey()); render();
 }
