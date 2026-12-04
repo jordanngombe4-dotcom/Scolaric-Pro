@@ -25,8 +25,10 @@ header p{color:#dc2626;font-weight:bold;font-size:13px}
 footer{background:#000;color:#aaa;text-align:center;padding:12px;font-size:12px}
 .box{background:white;padding:20px;border-radius:15px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:15px}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+input:disabled{background:#e5e7eb;color:#6b7280;cursor:not-allowed}
 button.action{width:100%;padding:13px;border:none;border-radius:10px;background:#1e40af;color:white;font-weight:bold;cursor:pointer;margin-top:8px}
 button.green{background:#16a34a} button.red{background:#dc2626} button.gray{background:#6b7280} button.orange{background:#ea580c}
+button:disabled{opacity:.5;cursor:not-allowed}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;min-width:560px}
 th,td{border:1px solid #ddd;padding:7px;text-align:center}
@@ -47,12 +49,14 @@ th{background:#1e40af;color:white}
 .bulletin th:first-child,.bulletin td:first-child{position:sticky;left:0;z-index:2;min-width:120px;max-width:130px;white-space:normal;word-break:break-word;text-align:left;background:white}
 .bulletin th:first-child{background:#1e40af;color:white;z-index:3}
 .bulletin td:first-child{font-weight:bold;color:#1e40af;box-shadow:2px 0 5px rgba(0,0,0,.08)}
-/* NOUVEAU : Cases fermées / ouvertes */
 .acc-head{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
 .acc-head h3{margin:0}
 .acc-arrow{font-size:18px;transition:.2s}
 .acc-head.open .acc-arrow{transform:rotate(180deg)}
 .acc-body{margin-top:12px}
+.lock-badge{display:inline-block;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:13px;margin-top:8px}
+.lock-badge.locked{background:#fee2e2;color:#991b1b}
+.lock-badge.unlocked{background:#dcfce7;color:#166534}
 .btn-small{padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
 .hidden{display:none}
 .small{font-size:13px;color:#666;line-height:1.6}
@@ -116,10 +120,10 @@ th{background:#1e40af;color:white}
 <div class="box no-print">
 <b id="welcome"></b>
 <p class="small" id="stats"></p>
+<div id="lockStatus"></div>
 <button class="action gray" onclick="logout()">Se déconnecter</button>
 </div>
 
-<!-- 1. FERMÉ AU DÉPART -->
 <div class="box no-print">
 <div class="acc-head" onclick="toggleAcc('acc1',this)"><h3>1. Choisir la Classe</h3><span class="acc-arrow">▼</span></div>
 <div id="acc1" class="acc-body hidden">
@@ -144,17 +148,16 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<!-- 2. FERMÉ AU DÉPART -->
 <div class="box no-print">
 <div class="acc-head" onclick="toggleAcc('acc2',this)"><h3>2. Ajouter un Élève - UNE SEULE FOIS</h3><span class="acc-arrow">▼</span></div>
 <div id="acc2" class="acc-body hidden">
 <p class="small">Tu l'ajoutes ici, il apparaît automatiquement dans TOUTES les matières de cette classe.</p>
 <input id="nomEleve" placeholder="Nom et Prénom de l'élève ex: Ngombe Jordan">
-<button class="action green" onclick="addEleve()">+ Ajouter Élève à la Classe</button>
+<button class="action green" id="btnAddEleve" onclick="addEleve()">+ Ajouter Élève à la Classe</button>
+<p class="small" id="lockMsgEleve"></p>
 </div>
 </div>
 
-<!-- 3. FERMÉ AU DÉPART -->
 <div class="box no-print">
 <div class="acc-head" onclick="toggleAcc('acc3',this)"><h3>3. Notes & Moyennes - <span id="titreClasse"></span></h3><span class="acc-arrow">▼</span></div>
 <div id="acc3" class="acc-body hidden">
@@ -165,20 +168,28 @@ th{background:#1e40af;color:white}
 <tbody id="liste"></tbody>
 </table>
 </div>
-<button class="action" onclick="saveNotes()">💾 Enregistrer les Notes</button>
-<button class="action red" onclick="clearAll()">🗑️ Effacer les notes de cette matière / période</button>
-<button class="action gray" onclick="clearRoster()">🗑️ Supprimer tous les élèves de cette classe</button>
+<button class="action" id="btnSave" onclick="saveNotes()">💾 Enregistrer les Notes</button>
+<button class="action red" id="btnClear" onclick="clearAll()">🗑️ Effacer les notes de cette matière / période</button>
+<button class="action gray" id="btnClearRoster" onclick="clearRoster()">🗑️ Supprimer tous les élèves de cette classe</button>
 <div id="moyGen" style="margin-top:15px"></div>
 </div>
 </div>
 
-<!-- 4. FERMÉ AU DÉPART -->
 <div class="box no-print">
 <div class="acc-head" onclick="toggleAcc('acc4',this)"><h3>4. 📊 Moyenne Générale avec Coefficients</h3><span class="acc-arrow">▼</span></div>
 <div id="acc4" class="acc-body hidden">
 <p class="small">Clique pour voir la moyenne générale de chaque élève pour cette période.</p>
 <button class="action orange" onclick="voirMoyenneGenerale()">📊 Voir les Moyennes Générales</button>
 <div id="moyenneGeneraleBox"></div>
+</div>
+</div>
+
+<!-- 5. DIRECTEUR SEUL : VERROUILLAGE -->
+<div class="box no-print" id="boxLock" style="border:2px solid #dc2626">
+<div class="acc-head" onclick="toggleAcc('acc5',this)"><h3>5. 🔒 Verrouillage - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
+<div id="acc5" class="acc-body hidden">
+<p class="small">Le Directeur verrouille les notes de <b id="lockClasseInfo"></b> quand le prof a fini. Après verrouillage, le Prof ne peut plus modifier, effacer ou ajouter d'élève. Seul le Directeur peut déverrouiller.</p>
+<div id="lockBtnBox"></div>
 </div>
 </div>
 
@@ -191,6 +202,7 @@ th{background:#1e40af;color:white}
 <footer>© 2026 Complexe Scolaire VÉRITÉ - Brazzaville</footer>
 
 <script>
+let currentRole="prof";
 const COEFF = {
 "CP1":{},"CP2":{},"CE1":{},"CE2":{},"CM1":{},
 "CM2":{"Français":4,"Mathématiques":4,"Étude du Milieu":3,"EPS":1},
@@ -215,6 +227,43 @@ function getAllMatieres(c){
   if(c==="CM2") return ["Français","Mathématiques","Étude du Milieu","EPS"];
   if(isPrimaire(c)) return MATIERES_PRIMAIRE;
   return Object.keys(COEFF[c]||{});
+}
+// === VERROUILLAGE ===
+function getLockKey(){return "verite_lock_"+getClasse()+"_"+getPeriode();}
+function isLocked(){return localStorage.getItem(getLockKey())==="1";}
+function canEdit(){ if(!isLocked()) return true; return currentRole==="directeur"; }
+function renderLock(){
+  let locked=isLocked();
+  let info=getClasse()+" - "+getPeriode();
+  document.getElementById("lockClasseInfo").innerText=info;
+  document.getElementById("lockStatus").innerHTML = locked ? `<span class="lock-badge locked">🔒 VERROUILLÉ - ${info} - Seul le Directeur peut modifier</span>` : `<span class="lock-badge unlocked">🔓 OUVERT - ${info} - Le Prof peut mettre les notes</span>`;
+  // Case 5 visible seulement pour Directeur
+  document.getElementById("boxLock").style.display = currentRole==="directeur" ? "block" : "none";
+  if(currentRole==="directeur"){
+    document.getElementById("lockBtnBox").innerHTML = locked
+      ? `<button class="action green" onclick="toggleLock()">🔓 Déverrouiller les notes de ${info}</button><p class="small">Tu vas permettre au Prof de corriger à nouveau.</p>`
+      : `<button class="action red" onclick="toggleLock()">🔒 Verrouiller les notes de ${info}</button><p class="small">Après ça, le Prof ne pourra plus toucher aux notes.</p>`;
+  }
+  // Boutons bloqués si verrouillé et prof
+  let blocked = locked && currentRole!=="directeur";
+  ["btnAddEleve","btnSave","btnClear","btnClearRoster"].forEach(id=>{
+    let b=document.getElementById(id); if(b) b.disabled=blocked;
+  });
+  document.getElementById("lockMsgEleve").innerText = blocked ? "🔒 Verrouillé par le Directeur. Tu ne peux pas ajouter d'élève." : "";
+}
+function toggleLock(){
+  if(currentRole!=="directeur"){alert("Seul le Directeur peut verrouiller / déverrouiller.");return;}
+  let locked=isLocked();
+  if(!locked){
+    if(!confirm("🔒 Verrouiller les notes de "+getClasse()+" - "+getPeriode()+" ?\nLe Prof ne pourra plus les modifier."))return;
+    localStorage.setItem(getLockKey(),"1");
+    alert("✅ Notes verrouillées ! Le Prof ne peut plus modifier.");
+  } else {
+    if(!confirm("🔓 Déverrouiller les notes de "+getClasse()+" - "+getPeriode()+" ?\nLe Prof pourra à nouveau modifier."))return;
+    localStorage.removeItem(getLockKey());
+    alert("✅ Notes déverrouillées ! Le Prof peut corriger.");
+  }
+  renderLock(); render();
 }
 function getRosterKey(){return "verite_roster_"+getClasse();}
 function getRoster(){return JSON.parse(localStorage.getItem(getRosterKey())||"[]");}
@@ -258,22 +307,12 @@ function calculerGenerale(c,periode){
   res.sort((a,b)=>(b.gen??-1)-(a.gen??-1));
   return res;
 }
-// OUVRIR / FERMER LES CASES
 function toggleAcc(id,head){
   let el=document.getElementById(id);
   let isHidden=el.classList.contains("hidden");
   el.classList.toggle("hidden");
   if(head) head.classList.toggle("open",isHidden);
-  // Quand on ouvre la case 3, on rafraîchit le titre
   if(id==="acc3" && isHidden) document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();
-}
-function openAcc(id){
-  let el=document.getElementById(id);
-  if(el && el.classList.contains("hidden")){
-    el.classList.remove("hidden");
-    let head=el.previousElementSibling;
-    if(head) head.classList.add("open");
-  }
 }
 function show(id){
 ["home","classes","espace"].forEach(x=>document.getElementById(x).classList.add("hidden"));
@@ -283,12 +322,11 @@ window.scrollTo(0,0);
 function login(){
 let p=document.getElementById("pass").value;
 if(p!=="1234"){alert("Mot de passe incorrect. Pour tester : 1234");return;}
-let r=document.getElementById("role").value;
+currentRole=document.getElementById("role").value;
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("dash").classList.remove("hidden");
-document.getElementById("welcome").innerText = r==="directeur" ? "👋 Bonjour Directeur - Vous voyez toute l'école" : "👋 Bonjour Professeur - Vos classes";
-// Tout reste fermé au départ, comme demandé
-loadMatieres(); render();
+document.getElementById("welcome").innerText = currentRole==="directeur" ? "👋 Bonjour Directeur - Vous voyez toute l'école - Vous pouvez verrouiller les notes" : "👋 Bonjour Professeur - Vos classes";
+loadMatieres(); render(); renderLock();
 }
 function logout(){document.getElementById("loginBox").classList.remove("hidden");document.getElementById("dash").classList.add("hidden");document.getElementById("pass").value="";}
 function loadMatieres(){
@@ -309,7 +347,7 @@ updateCoeffInfo();
 document.getElementById("titreClasse").innerText = c+" - "+getPeriode();
 document.getElementById("moyenneGeneraleBox").innerHTML="";
 document.getElementById("bulletinBox").innerHTML="";
-render();
+render(); renderLock();
 }
 function updateCoeffInfo(){
 let c=getClasse();
@@ -320,9 +358,10 @@ document.getElementById("coeffInfo").innerText = `Classe ${c} - ${periode} - Not
 }
 document.getElementById("matiere")?.addEventListener("change",()=>{updateCoeffInfo();render();});
 document.getElementById("classe")?.addEventListener("change",loadMatieres);
-document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();});
-document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();});
+document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();renderLock();});
+document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();renderLock();});
 function addEleve(){
+if(!canEdit()){alert("🔒 Notes verrouillées par le Directeur. Tu ne peux pas ajouter d'élève. Demande au Directeur de déverrouiller.");return;}
 let n=document.getElementById("nomEleve").value.trim();
 if(!n){alert("Écris le nom de l'élève");return;}
 let roster=getRoster();
@@ -341,12 +380,14 @@ let tbody=document.getElementById("liste");
 let thead=document.getElementById("theadRow");
 if(!tbody) return;
 let sur=getSur(c);
+let blocked = isLocked() && currentRole!=="directeur";
+let dis = blocked ? "disabled" : "";
 if(isPrimaire(c)){
   thead.innerHTML=`<th>Élève</th><th>Composition ${getPeriode()}</th><th>Moy.</th><th></th>`;
   tbody.innerHTML=roster.map((nom,i)=>{
     let val = notes[nom]?.comp || "";
     let moy=(val!==""&&!isNaN(val)) ? Number(val).toFixed(2) : "-";
-    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${val}" onchange="upd('${nom.replace(/'/g,"\\'")}', 'comp', this.value)" style="width:80px;padding:8px"></td><td><b>${moy}</b></td><td><button onclick="del('${nom.replace(/'/g,"\\'")}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
+    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${val}" ${dis} onchange="upd('${nom.replace(/'/g,"\\'")}', 'comp', this.value)" style="width:80px;padding:8px"></td><td><b>${moy}</b></td><td><button ${dis} onclick="del('${nom.replace(/'/g,"\\'")}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
   }).join("") || `<tr><td colspan="4">Aucun élève en ${c}. Ajoute un élève ci-dessus, il apparaîtra dans toutes les matières.</td></tr>`;
   let total=0,count=0;
   roster.forEach(nom=>{let v=notes[nom]?.comp; if(v!==""&&v!==undefined&&!isNaN(v)){total+=Number(v);count++;}});
@@ -358,7 +399,7 @@ if(isPrimaire(c)){
     let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number);
     let moy=vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2) : "-";
     let esc=nom.replace(/'/g,"\\'");
-    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${o.d1||""}" onchange="upd('${esc}','d1',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${o.d2||""}" onchange="upd('${esc}','d2',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${o.ex||""}" onchange="upd('${esc}','ex',this.value)" style="width:55px;padding:6px"></td><td><b>${moy}</b></td><td><button onclick="del('${esc}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
+    return `<tr><td style="text-align:left;min-width:130px">${nom}</td><td><input type="number" min="0" max="${sur}" value="${o.d1||""}" ${dis} onchange="upd('${esc}','d1',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${o.d2||""}" ${dis} onchange="upd('${esc}','d2',this.value)" style="width:55px;padding:6px"></td><td><input type="number" min="0" max="${sur}" value="${o.ex||""}" ${dis} onchange="upd('${esc}','ex',this.value)" style="width:55px;padding:6px"></td><td><b>${moy}</b></td><td><button ${dis} onclick="del('${esc}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;
   }).join("") || `<tr><td colspan="6">Aucun élève en ${c}. Ajoute un élève ci-dessus, il apparaîtra dans toutes les matières.</td></tr>`;
   let total=0, count=0;
   roster.forEach(nom=>{let o=notes[nom]||{};let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number); if(vals.length){total+=vals.reduce((a,b)=>a+b,0)/vals.length; count++;}});
@@ -367,6 +408,7 @@ if(isPrimaire(c)){
 document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${roster.length}`;
 }
 function upd(nom,field,val){
+  if(!canEdit()){alert("🔒 Notes verrouillées par le Directeur. Demande au Directeur de déverrouiller pour corriger.");render();return;}
   let c=getClasse();
   let sur=getSur(c);
   if(val!=="" && val!==null){
@@ -382,17 +424,23 @@ function upd(nom,field,val){
   notes[nom][field]=val; setNotes(notes); render();
 }
 function del(nom){
+  if(!canEdit()){alert("🔒 Verrouillé par le Directeur.");return;}
   if(!confirm("Retirer "+nom+" de la classe "+getClasse()+" ? Il sera retiré de toutes les matières."))return;
   let roster=getRoster().filter(x=>x!==nom);
   setRoster(roster);
   render();
 }
-function saveNotes(){alert("✅ Notes enregistrées !");}
+function saveNotes(){
+  if(!canEdit()){alert("🔒 Verrouillé par le Directeur.");return;}
+  alert("✅ Notes enregistrées !");
+}
 function clearAll(){
+  if(!canEdit()){alert("🔒 Verrouillé par le Directeur.");return;}
   if(!confirm("Effacer les notes de "+document.getElementById("matiere").value+" pour "+getPeriode()+" ? Les élèves restent dans la classe."))return;
   localStorage.removeItem(getKey()); render();
 }
 function clearRoster(){
+  if(!canEdit()){alert("🔒 Verrouillé par le Directeur.");return;}
   if(!confirm("Supprimer TOUS les élèves de "+getClasse()+" ? Attention, c'est définitif."))return;
   localStorage.removeItem(getRosterKey()); render();
 }
