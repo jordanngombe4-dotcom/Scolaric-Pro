@@ -123,7 +123,7 @@ th{background:#1e40af;color:white}
 <div class="section">
 <h2 class="no-print">🔐 Espace Prof / Directeur</h2>
 <div id="loginBox" class="box no-print">
-<p class="small">Directeur : mot de passe <b>1234</b><br>Prof : choisis ton nom + ton mot de passe. Si tu n'es pas encore dans la liste, utilise <b>1234</b> pour tester.</p>
+<p class="small">Directeur : mot de passe <b>1234</b><br>Prof : choisis ton nom + ton mot de passe.</p>
 <label>Qui êtes-vous ?</label>
 <select id="role" onchange="updateLoginProf()">
 <option value="directeur">Directeur</option>
@@ -198,8 +198,9 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<div class="box no-print">
-<div class="acc-head" onclick="toggleAcc('acc4',this)"><h3>4. 📊 Moyenne Générale avec Coefficients</h3><span class="acc-arrow">▼</span></div>
+<!-- 4. DIRECTEUR SEULEMENT - CACHÉ CHEZ LE PROF -->
+<div class="box no-print" id="boxMoyGen">
+<div class="acc-head" onclick="toggleAcc('acc4',this)"><h3>4. 📊 Moyenne Générale avec Coefficients - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc4" class="acc-body hidden">
 <p class="small">Clique pour voir la moyenne générale de chaque élève pour cette période.</p>
 <button class="action orange" id="btnMoyGen" onclick="voirMoyenneGenerale()">📊 Voir les Moyennes Générales</button>
@@ -225,8 +226,9 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
+<!-- 7. DIRECTEUR SEULEMENT - CACHÉ CHEZ LE PROF -->
 <div class="box no-print" id="boxPrintAll" style="border:2px solid #16a34a">
-<div class="acc-head" onclick="toggleAcc('acc7',this)"><h3>7. 🖨️ Imprimer TOUS les Bulletins - 1 Clic</h3><span class="acc-arrow">▼</span></div>
+<div class="acc-head" onclick="toggleAcc('acc7',this)"><h3>7. 🖨️ Imprimer TOUS les Bulletins - 1 Clic - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc7" class="acc-body hidden">
 <p class="small">Ça imprime <b>tous les bulletins de la classe choisie</b> en 1 fois.</p>
 <button class="action green" id="btnPrintAll" onclick="voirTousBulletins()">🖨️ Voir TOUS les Bulletins de <span id="printClasseLabel"></span></button>
@@ -234,11 +236,10 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<!-- 8. D : GÉRER LES PROFS - DIRECTEUR SEULEMENT -->
 <div class="box no-print" id="boxProfs" style="border:2px solid #7c3aed">
 <div class="acc-head" onclick="toggleAcc('acc8',this)"><h3>8. 👨‍🏫 Gérer les Profs - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc8" class="acc-body hidden">
-<p class="small">Ajoute un prof, donne-lui son mot de passe. Tu peux le bloquer, changer son mot de passe, ou le supprimer.<br>Un prof bloqué ne peut plus se connecter.</p>
+<p class="small">Ajoute un prof, donne-lui son mot de passe. Tu peux le bloquer, changer son mot de passe, ou le supprimer.</p>
 <input id="profNom" placeholder="Nom du Prof ex: M. Mbemba">
 <input id="profMatiere" placeholder="Matière / Classe ex: Maths - Terminale D">
 <input id="profPass" placeholder="Mot de passe ex: 2026">
@@ -286,7 +287,6 @@ function getAllMatieres(c){
   if(isPrimaire(c)) return MATIERES_PRIMAIRE;
   return Object.keys(COEFF[c]||{});
 }
-// === D : GESTION DES PROFS ===
 function getProfs(){return JSON.parse(localStorage.getItem("verite_profs")||"[]");}
 function setProfs(list){localStorage.setItem("verite_profs",JSON.stringify(list));}
 function updateLoginProf(){
@@ -297,9 +297,7 @@ function updateLoginProf(){
   if(role==="prof" && profs.length){
     div.classList.remove("hidden");
     sel.innerHTML=profs.map(p=>`<option>${p.nom}</option>`).join("") + `<option value="__autre__">Autre / Test (1234)</option>`;
-  } else {
-    div.classList.add("hidden");
-  }
+  } else { div.classList.add("hidden"); }
 }
 function addProf(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut ajouter un prof.");return;}
@@ -316,12 +314,9 @@ function addProf(){
   renderProfs(); updateLoginProf();
 }
 function renderProfs(){
-  let profs=getProfs();
-  let box=document.getElementById("listeProfs");
-  if(!box) return;
-  if(!profs.length){box.innerHTML="<p class='small'>Aucun prof ajouté pour l'instant. Ajoute ton premier prof ci-dessus.</p>";return;}
+  let profs=getProfs(); let box=document.getElementById("listeProfs"); if(!box) return;
+  if(!profs.length){box.innerHTML="<p class='small'>Aucun prof ajouté pour l'instant.</p>";return;}
   box.innerHTML=`<p class="small"><b>${profs.length} prof(s) :</b></p>` + profs.map((p,i)=>{
-    let esc=p.nom.replace(/'/g,"\\'");
     return `<div class="prof-card ${p.bloque?"bloque":""}"><b>${p.nom} ${p.bloque?"🚫 BLOQUÉ":"✅ Actif"}</b><span>${p.matiere} - Mot de passe : ${p.pass}</span><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
     <button class="btn-small" style="background:${p.bloque?"#16a34a":"#dc2626"};color:white" onclick="toggleBloqueProf(${i})">${p.bloque?"🔓 Débloquer":"🚫 Bloquer"}</button>
     <button class="btn-small" style="background:#ea580c;color:white" onclick="changePassProf(${i})">🔑 Changer mot de passe</button>
@@ -329,125 +324,87 @@ function renderProfs(){
     </div></div>`;
   }).join("");
 }
-function toggleBloqueProf(i){
-  let profs=getProfs(); profs[i].bloque=!profs[i].bloque; setProfs(profs);
-  alert(profs[i].bloque ? "🚫 "+profs[i].nom+" est bloqué. Il ne peut plus se connecter." : "✅ "+profs[i].nom+" est débloqué.");
-  renderProfs(); updateLoginProf();
-}
-function changePassProf(i){
-  let profs=getProfs();
-  let nouveau=prompt("Nouveau mot de passe pour "+profs[i].nom+" :", profs[i].pass);
-  if(nouveau===null) return; nouveau=nouveau.trim();
-  if(!nouveau){alert("Mot de passe vide, annulé.");return;}
-  profs[i].pass=nouveau; setProfs(profs);
-  alert("✅ Mot de passe changé pour "+profs[i].nom+" : "+nouveau);
-  renderProfs();
-}
-function deleteProf(i){
-  let profs=getProfs();
-  if(!confirm("Supprimer "+profs[i].nom+" ? Il ne pourra plus se connecter."))return;
-  profs.splice(i,1); setProfs(profs); renderProfs(); updateLoginProf();
-  alert("✅ Prof supprimé.");
-}
+function toggleBloqueProf(i){ let profs=getProfs(); profs[i].bloque=!profs[i].bloque; setProfs(profs); alert(profs[i].bloque ? "🚫 "+profs[i].nom+" est bloqué." : "✅ "+profs[i].nom+" est débloqué."); renderProfs(); updateLoginProf(); }
+function changePassProf(i){ let profs=getProfs(); let nouveau=prompt("Nouveau mot de passe pour "+profs[i].nom+" :", profs[i].pass); if(nouveau===null) return; nouveau=nouveau.trim(); if(!nouveau){alert("Mot de passe vide.");return;} profs[i].pass=nouveau; setProfs(profs); alert("✅ Mot de passe changé pour "+profs[i].nom+" : "+nouveau); renderProfs(); }
+function deleteProf(i){ let profs=getProfs(); if(!confirm("Supprimer "+profs[i].nom+" ?"))return; profs.splice(i,1); setProfs(profs); renderProfs(); updateLoginProf(); alert("✅ Prof supprimé."); }
 function isLocked(){return localStorage.getItem("verite_lock_GLOBAL")==="1";}
 function canEdit(){ if(!isLocked()) return true; return currentRole==="directeur"; }
 function renderLock(){
   let locked=isLocked();
-  if(currentRole==="directeur"){
+  let isDir = currentRole==="directeur";
+  if(isDir){
     document.getElementById("roleBadge").innerHTML=`<div class="role-badge role-dir"><b>👔 CONNECTÉ EN : DIRECTEUR</b><span>Tu peux voir et modifier</span></div>`;
   } else {
     document.getElementById("roleBadge").innerHTML = locked
       ? `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF${currentProfName?" - "+currentProfName:""}</b><span>Lecture seule - Tu peux voir, sans modifier</span></div>`
       : `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF${currentProfName?" - "+currentProfName:""}</b><span>Tu peux voir et modifier</span></div>`;
   }
-  if(locked && currentRole!=="directeur"){
+  if(locked && !isDir){
     document.getElementById("lockStatus").innerHTML = `<div class="lock-badge locked"><b>🔒 VERROUILLÉ - TOUTE L'ÉCOLE</b><span>Lecture seule</span></div>`;
   } else if(locked){
     document.getElementById("lockStatus").innerHTML = `<div class="lock-badge locked"><b>🔒 VERROUILLÉ - TOUTE L'ÉCOLE</b><span>Lecture seule pour le Prof</span></div>`;
   } else {
     document.getElementById("lockStatus").innerHTML = `<div class="lock-badge unlocked"><b>🔓 OUVERT - TOUTE L'ÉCOLE</b><span>Le Prof peut modifier</span></div>`;
   }
-  document.getElementById("boxLock").style.display = currentRole==="directeur" ? "block" : "none";
-  document.getElementById("boxStats").style.display = currentRole==="directeur" ? "block" : "none";
-  document.getElementById("boxProfs").style.display = currentRole==="directeur" ? "block" : "none";
-  document.getElementById("boxPrintAll").style.display = "block";
+  // PROF = seulement 1,2,3 - DIRECTEUR = tout
+  document.getElementById("boxMoyGen").style.display = isDir ? "block" : "none";
+  document.getElementById("boxLock").style.display = isDir ? "block" : "none";
+  document.getElementById("boxStats").style.display = isDir ? "block" : "none";
+  document.getElementById("boxPrintAll").style.display = isDir ? "block" : "none";
+  document.getElementById("boxProfs").style.display = isDir ? "block" : "none";
+  // Sécurité : si le Prof essaie d'appeler les fonctions Directeur, on bloque
+  if(!isDir){ document.getElementById("moyenneGeneraleBox").innerHTML=""; document.getElementById("tousBulletinsBox").innerHTML=""; document.getElementById("bulletinBox").innerHTML=""; }
   let btn=document.getElementById("mainLockBtn");
   let desc=document.getElementById("lockBtnDesc");
   if(btn){
     if(locked){ btn.innerText="🔓 Déverrouiller TOUTE L'ÉCOLE"; btn.className="action green"; if(desc) desc.innerText="Le Prof pourra à nouveau modifier."; }
     else { btn.innerText="🔒 Verrouiller TOUTE L'ÉCOLE"; btn.className="action red"; if(desc) desc.innerText="Le Prof pourra voir, sans modifier."; }
   }
-  let blocked = locked && currentRole!=="directeur";
-  ["btnAddEleve","btnSave","btnClear","btnClearRoster"].forEach(id=>{
-    let b=document.getElementById(id); if(b) b.disabled=blocked;
-  });
+  let blocked = locked && !isDir;
+  ["btnAddEleve","btnSave","btnClear","btnClearRoster"].forEach(id=>{ let b=document.getElementById(id); if(b) b.disabled=blocked; });
   document.getElementById("lockMsgEleve").innerText = blocked ? "🔒 Verrouillé : Lecture seule." : "";
   document.getElementById("stats").innerText = `Classe : ${getClasse()} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${getRoster().length}`;
   let lbl=document.getElementById("printClasseLabel"); if(lbl) lbl.innerText=getClasse()+" - "+getPeriode();
   renderProfs();
 }
 function toggleLock(){
-  if(currentRole!=="directeur"){alert("Seul le Directeur peut verrouiller / déverrouiller.");return;}
+  if(currentRole!=="directeur"){alert("Seul le Directeur peut verrouiller.");return;}
   let locked=isLocked();
-  if(!locked){
-    if(!confirm("🔒 Verrouiller TOUTE L'ÉCOLE ?\nLe Prof pourra voir, sans modifier."))return;
-    localStorage.setItem("verite_lock_GLOBAL","1");
-    alert("✅ TOUTE L'ÉCOLE est verrouillée !");
-  } else {
-    if(!confirm("🔓 Déverrouiller TOUTE L'ÉCOLE ?\nLe Prof pourra à nouveau modifier."))return;
-    localStorage.removeItem("verite_lock_GLOBAL");
-    alert("✅ TOUTE L'ÉCOLE est déverrouillée !");
-  }
+  if(!locked){ if(!confirm("🔒 Verrouiller TOUTE L'ÉCOLE ?"))return; localStorage.setItem("verite_lock_GLOBAL","1"); alert("✅ TOUTE L'ÉCOLE est verrouillée !"); }
+  else { if(!confirm("🔓 Déverrouiller TOUTE L'ÉCOLE ?"))return; localStorage.removeItem("verite_lock_GLOBAL"); alert("✅ TOUTE L'ÉCOLE est déverrouillée !"); }
   renderLock(); render();
 }
 function getRosterForClasse(c){return JSON.parse(localStorage.getItem("verite_roster_"+c)||"[]");}
 function calculerGeneralePourClasse(c,periode){
-  let roster=getRosterForClasse(c); let matieres=getAllMatieres(c);
-  let res=[];
+  let roster=getRosterForClasse(c); let matieres=getAllMatieres(c); let res=[];
   roster.forEach(nom=>{
     let totalPoints=0,totalCoeff=0,nbMat=0,totalSimple=0;
     matieres.forEach(m=>{
       let moy=getMoyenneMatiere(c,periode,m,nom);
-      if(moy!==null){
-        let coeff=COEFF[c]&&COEFF[c][m]?COEFF[c][m]:1;
-        if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){totalSimple+=moy;nbMat++;}
-        else {totalPoints+=moy*coeff;totalCoeff+=coeff;}
-      }
+      if(moy!==null){ let coeff=COEFF[c]&&COEFF[c][m]?COEFF[c][m]:1; if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){totalSimple+=moy;nbMat++;} else {totalPoints+=moy*coeff;totalCoeff+=coeff;} }
     });
-    let gen=null;
-    if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){ if(nbMat) gen=totalSimple/nbMat; }
-    else { if(totalCoeff) gen=totalPoints/totalCoeff; }
-    res.push({nom,gen});
-  });
-  return res;
+    let gen=null; if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){ if(nbMat) gen=totalSimple/nbMat; } else { if(totalCoeff) gen=totalPoints/totalCoeff; } res.push({nom,gen});
+  }); return res;
 }
 function voirStatsEcole(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut voir les statistiques.");return;}
-  let totalEleves=0, totalAvecNotes=0, sommeGen=0, totalAdmis=0, totalNonAdmis=0;
-  let parClasse=[]; let meilleure=null; let locked=isLocked();
+  let totalEleves=0, totalAvecNotes=0, sommeGen=0, totalAdmis=0, totalNonAdmis=0; let parClasse=[]; let meilleure=null; let locked=isLocked();
   ALL_CLASSES.forEach(c=>{
-    let periode=getPeriodeForClasse(c);
-    let rows=calculerGeneralePourClasse(c,periode);
-    let avecNotes=rows.filter(r=>r.gen!==null);
+    let periode=getPeriodeForClasse(c); let rows=calculerGeneralePourClasse(c,periode); let avecNotes=rows.filter(r=>r.gen!==null);
     let moyClasse = avecNotes.length ? avecNotes.reduce((a,b)=>a+b.gen,0)/avecNotes.length : null;
-    let admis = avecNotes.filter(r=>r.gen>=10).length;
-    let nonAdmis = avecNotes.filter(r=>r.gen<10).length;
+    let admis = avecNotes.filter(r=>r.gen>=10).length; let nonAdmis = avecNotes.filter(r=>r.gen<10).length;
     totalEleves+=rows.length; totalAvecNotes+=avecNotes.length; sommeGen+=avecNotes.reduce((a,b)=>a+b.gen,0); totalAdmis+=admis; totalNonAdmis+=nonAdmis;
     if(moyClasse!==null && (!meilleure || moyClasse>meilleure.moy)) meilleure={classe:c,moy:moyClasse};
     parClasse.push({classe:c,periode,nb:rows.length,avecNotes:avecNotes.length,moy:moyClasse,admis,nonAdmis});
   });
-  let moyEcole = totalAvecNotes ? (sommeGen/totalAvecNotes) : null;
-  let pct = totalAvecNotes ? Math.round(totalAdmis/totalAvecNotes*100) : 0;
+  let moyEcole = totalAvecNotes ? (sommeGen/totalAvecNotes) : null; let pct = totalAvecNotes ? Math.round(totalAdmis/totalAvecNotes*100) : 0;
   let html=`<p class="small"><b>État Global :</b> ${locked?"🔒 VERROUILLÉ":"🔓 OUVERT"}</p><div class="stat-grid">
     <div class="stat-card"><b>${totalEleves}</b><span>Élèves dans toute l'école</span></div>
     <div class="stat-card"><b>${moyEcole===null?"-":moyEcole.toFixed(2)}</b><span>Moyenne générale de l'école</span></div>
     <div class="stat-card" style="background:#dcfce7"><b style="color:#166534">${totalAdmis}</b><span>Admis (≥10)</span></div>
-    <div class="stat-card" style="background:#fee2e2"><b style="color:#991b1b">${totalNonAdmis}</b><span>Non Admis - ${pct}% de réussite</span></div>
-  </div>`;
+    <div class="stat-card" style="background:#fee2e2"><b style="color:#991b1b">${totalNonAdmis}</b><span>Non Admis - ${pct}% de réussite</span></div></div>`;
   html+=`<p class="small"><b>🏆 Meilleure classe :</b> ${meilleure? meilleure.classe+" - "+meilleure.moy.toFixed(2) : "-"}</p>`;
-  parClasse.forEach(p=>{
-    html+=`<div class="stat-class"><b>${p.classe} - ${p.periode}</b> ${locked?"🔒 Verrouillé":"🔓 Ouvert"}<br><span class="small">Élèves : ${p.nb} | Moyenne : ${p.moy===null?"-":p.moy.toFixed(2)} | Admis : ${p.admis} | Non admis : ${p.nonAdmis}</span><br><button class="btn-small" style="background:#1e40af;color:white;margin-top:6px" onclick="allerClasse('${p.classe}')">👉 Ouvrir cette classe</button></div>`;
-  });
+  parClasse.forEach(p=>{ html+=`<div class="stat-class"><b>${p.classe} - ${p.periode}</b> ${locked?"🔒 Verrouillé":"🔓 Ouvert"}<br><span class="small">Élèves : ${p.nb} | Moyenne : ${p.moy===null?"-":p.moy.toFixed(2)} | Admis : ${p.admis} | Non admis : ${p.nonAdmis}</span><br><button class="btn-small" style="background:#1e40af;color:white;margin-top:6px" onclick="allerClasse('${p.classe}')">👉 Ouvrir cette classe</button></div>`; });
   document.getElementById("statsEcoleBox").innerHTML=html;
 }
 function allerClasse(c){ document.getElementById("classe").value=c; loadMatieres(); let acc1=document.getElementById("acc1"); if(acc1.classList.contains("hidden")){ acc1.classList.remove("hidden"); acc1.previousElementSibling.classList.add("open"); } document.getElementById("acc1").scrollIntoView({behavior:"smooth"}); }
@@ -468,30 +425,15 @@ function calculerGenerale(c,periode){ return calculerGeneralePourClasse(c,period
 function toggleAcc(id,head){ let el=document.getElementById(id); let isHidden=el.classList.contains("hidden"); el.classList.toggle("hidden"); if(head) head.classList.toggle("open",isHidden); if(id==="acc3" && isHidden) document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode(); }
 function show(id){ ["home","classes","espace"].forEach(x=>document.getElementById(x).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); window.scrollTo(0,0); }
 function login(){
-let role=document.getElementById("role").value;
-let p=document.getElementById("pass").value;
-if(role==="directeur"){
-  if(p!=="1234"){alert("Mot de passe Directeur incorrect.");return;}
-  currentProfName="";
-} else {
-  // Prof : si des profs existent, on vérifie le mot de passe du prof choisi
+let role=document.getElementById("role").value; let p=document.getElementById("pass").value;
+if(role==="directeur"){ if(p!=="1234"){alert("Mot de passe Directeur incorrect.");return;} currentProfName=""; }
+else {
   let profs=getProfs();
   if(profs.length){
     let choisi=document.getElementById("profSelect").value;
-    if(choisi==="__autre__"){
-      if(p!=="1234"){alert("Mot de passe incorrect. Pour tester : 1234");return;}
-      currentProfName="Test";
-    } else {
-      let prof=profs.find(x=>x.nom===choisi);
-      if(!prof){alert("Prof introuvable.");return;}
-      if(prof.bloque){alert("🚫 Ton compte est bloqué par le Directeur. Vois le Directeur.");return;}
-      if(p!==prof.pass){alert("Mot de passe incorrect pour "+prof.nom+".");return;}
-      currentProfName=prof.nom;
-    }
-  } else {
-    if(p!=="1234"){alert("Mot de passe incorrect. Pour tester : 1234");return;}
-    currentProfName="";
-  }
+    if(choisi==="__autre__"){ if(p!=="1234"){alert("Mot de passe incorrect.");return;} currentProfName="Test"; }
+    else { let prof=profs.find(x=>x.nom===choisi); if(!prof){alert("Prof introuvable.");return;} if(prof.bloque){alert("🚫 Ton compte est bloqué par le Directeur.");return;} if(p!==prof.pass){alert("Mot de passe incorrect pour "+prof.nom+".");return;} currentProfName=prof.nom; }
+  } else { if(p!=="1234"){alert("Mot de passe incorrect.");return;} currentProfName=""; }
 }
 currentRole=role;
 document.getElementById("loginBox").classList.add("hidden"); document.getElementById("dash").classList.remove("hidden");
@@ -529,6 +471,7 @@ function saveNotes(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");
 function clearAll(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} if(!confirm("Effacer les notes ?"))return; localStorage.removeItem(getKey()); render(); }
 function clearRoster(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} if(!confirm("Supprimer TOUS les élèves ?"))return; localStorage.removeItem(getRosterKey()); render(); }
 function voirMoyenneGenerale(){
+  if(currentRole!=="directeur"){alert("Seul le Directeur peut voir la Moyenne Générale.");return;}
   let c=getClasse(); let periode=getPeriode(); let sur=getSur(c); let rows=calculerGenerale(c,periode);
   if(!rows.length){document.getElementById("moyenneGeneraleBox").innerHTML="<p class='small'>Aucun élève.</p>";return;}
   let html=`<p class="small"><b>Classement ${c} - ${periode}</b></p>`;
@@ -548,11 +491,13 @@ function genererBulletinHTML(nom,avecBoutons){
   return html;
 }
 function voirBulletin(nom){
+  if(currentRole!=="directeur"){alert("Seul le Directeur peut voir le Bulletin.");return;}
   document.getElementById("tousBulletinsBox").innerHTML="";
   document.getElementById("bulletinBox").innerHTML=genererBulletinHTML(nom,true);
   document.getElementById("bulletinBox").scrollIntoView({behavior:"smooth"});
 }
 function voirTousBulletins(){
+  if(currentRole!=="directeur"){alert("Seul le Directeur peut imprimer TOUS les bulletins.");return;}
   let c=getClasse(); let periode=getPeriode();
   let rows=calculerGenerale(c,periode);
   if(!rows.length){alert("Aucun élève dans cette classe.");return;}
