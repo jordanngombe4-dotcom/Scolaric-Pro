@@ -75,6 +75,7 @@ th{background:#1e40af;color:white}
 .btn-small{padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
 .hidden{display:none}
 .small{font-size:13px;color:#666;line-height:1.6}
+.sync-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;margin-right:6px}
 @media print{ header,.topbtn,.hero,#home,#classes,footer,.no-print{display:none!important} #espace{display:block!important} .box{box-shadow:none;border:none} .bulletin{border:2px solid #1e40af;page-break-after:always;break-after:page} .bulletin:last-child{page-break-after:auto;break-after:auto} }
 </style>
 </head>
@@ -122,6 +123,7 @@ th{background:#1e40af;color:white}
 <div id="espace" class="hidden">
 <div class="section">
 <h2 class="no-print">🔐 Espace Prof / Directeur</h2>
+<p class="small no-print" style="text-align:center"><span class="sync-dot"></span><span id="syncStatus">Connexion à l'école en ligne...</span></p>
 <div id="loginBox" class="box no-print">
 <p class="small">Directeur : mot de passe <b>1234</b><br>Prof : choisis ton nom + ton mot de passe.</p>
 <label>Qui êtes-vous ?</label>
@@ -174,7 +176,7 @@ th{background:#1e40af;color:white}
 <div class="box no-print">
 <div class="acc-head" onclick="toggleAcc('acc2',this)"><h3>2. Ajouter un Élève - UNE SEULE FOIS</h3><span class="acc-arrow">▼</span></div>
 <div id="acc2" class="acc-body hidden">
-<p class="small">Tu l'ajoutes ici, il apparaît automatiquement dans TOUTES les matières de cette classe.</p>
+<p class="small">Tu l'ajoutes ici, il apparaît automatiquement dans TOUTES les matières de cette classe, sur TOUS les téléphones.</p>
 <input id="nomEleve" placeholder="Nom et Prénom de l'élève ex: Ngombe Jordan">
 <button class="action green" id="btnAddEleve" onclick="addEleve()">+ Ajouter Élève à la Classe</button>
 <p class="small" id="lockMsgEleve"></p>
@@ -198,7 +200,6 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<!-- 4. DIRECTEUR SEULEMENT - CACHÉ CHEZ LE PROF -->
 <div class="box no-print" id="boxMoyGen">
 <div class="acc-head" onclick="toggleAcc('acc4',this)"><h3>4. 📊 Moyenne Générale avec Coefficients - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc4" class="acc-body hidden">
@@ -226,7 +227,6 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<!-- 7. DIRECTEUR SEULEMENT - CACHÉ CHEZ LE PROF -->
 <div class="box no-print" id="boxPrintAll" style="border:2px solid #16a34a">
 <div class="acc-head" onclick="toggleAcc('acc7',this)"><h3>7. 🖨️ Imprimer TOUS les Bulletins - 1 Clic - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc7" class="acc-body hidden">
@@ -255,9 +255,65 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<footer>© 2026 Complexe Scolaire VÉRITÉ - Brazzaville</footer>
+<footer>© 2026 Complexe Scolaire VÉRITÉ - Brazzaville - En ligne</footer>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBGzh7zWau90EdHPPJvPbAhNhZuA9LRaSg",
+  authDomain: "verite-ecole.firebaseapp.com",
+  projectId: "verite-ecole",
+  storageBucket: "verite-ecole.firebasestorage.app",
+  messagingSenderId: "334857809058",
+  appId: "1:334857809058:web:62c375ab72355f7ca73bfb"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// --- CACHE EN LIGNE ---
+let cacheRoster = {};
+let cacheNotes = {};
+let cacheProfs = [];
+let cacheLocked = false;
+let firebaseReady = false;
+
+function safeId(s){ return s.replace(/[\/\.#$\[\]]/g,"_"); }
+
+async function initFirebase(){
+  // Écoute en temps réel : Roster
+  onSnapshot(collection(db,"roster"), (snap)=>{
+    snap.forEach(d=>{ cacheRoster[d.id] = d.data().list || []; });
+    firebaseReady = true;
+    document.getElementById("syncStatus").innerText = "🟢 Connecté en ligne - Tout le monde voit la même chose";
+    if(!document.getElementById("dash").classList.contains("hidden")){ render(); renderLock(); }
+    updateLoginProf();
+  });
+  onSnapshot(collection(db,"notes"), (snap)=>{
+    snap.forEach(d=>{ cacheNotes[d.id] = d.data().data || {}; });
+    if(!document.getElementById("dash").classList.contains("hidden")) render();
+  });
+  onSnapshot(collection(db,"meta"), (snap)=>{
+    snap.forEach(d=>{
+      if(d.id==="profs") cacheProfs = d.data().list || [];
+      if(d.id==="lock") cacheLocked = d.data().locked === true;
+    });
+    if(!document.getElementById("dash").classList.contains("hidden")) renderLock();
+    updateLoginProf();
+  });
+}
+initFirebase();
+
+// Exposer pour les boutons onclick
+window.show = show; window.login = login; window.logout = logout;
+window.toggleAcc = toggleAcc; window.loadMatieres = loadMatieres;
+window.addEleve = addEleve; window.saveNotes = saveNotes; window.clearAll = clearAll; window.clearRoster = clearRoster;
+window.upd = upd; window.del = del; window.voirMoyenneGenerale = voirMoyenneGenerale; window.voirBulletin = voirBulletin;
+window.voirTousBulletins = voirTousBulletins; window.toggleLock = toggleLock; window.voirStatsEcole = voirStatsEcole; window.allerClasse = allerClasse;
+window.addProf = addProf; window.toggleBloqueProf = toggleBloqueProf; window.changePassProf = changePassProf; window.deleteProf = deleteProf;
+window.updateLoginProf = updateLoginProf;
+
 let currentRole="prof";
 let currentProfName="";
 const ALL_CLASSES=["CP1","CP2","CE1","CE2","CM1","CM2","6ème","5ème","4ème","3ème","Seconde A","Seconde C","Première A","Première D","Terminale A","Terminale D"];
@@ -287,8 +343,8 @@ function getAllMatieres(c){
   if(isPrimaire(c)) return MATIERES_PRIMAIRE;
   return Object.keys(COEFF[c]||{});
 }
-function getProfs(){return JSON.parse(localStorage.getItem("verite_profs")||"[]");}
-function setProfs(list){localStorage.setItem("verite_profs",JSON.stringify(list));}
+function getProfs(){return cacheProfs;}
+async function setProfs(list){ cacheProfs=list; await setDoc(doc(db,"meta","profs"),{list}); }
 function updateLoginProf(){
   let role=document.getElementById("role").value;
   let div=document.getElementById("profLoginDiv");
@@ -299,7 +355,7 @@ function updateLoginProf(){
     sel.innerHTML=profs.map(p=>`<option>${p.nom}</option>`).join("") + `<option value="__autre__">Autre / Test (1234)</option>`;
   } else { div.classList.add("hidden"); }
 }
-function addProf(){
+async function addProf(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut ajouter un prof.");return;}
   let nom=document.getElementById("profNom").value.trim();
   let mat=document.getElementById("profMatiere").value.trim();
@@ -308,9 +364,9 @@ function addProf(){
   let profs=getProfs();
   if(profs.find(p=>p.nom.toLowerCase()===nom.toLowerCase())){alert("Ce prof existe déjà.");return;}
   profs.push({nom,matiere:mat,pass,bloque:false});
-  setProfs(profs);
+  await setProfs(profs);
   document.getElementById("profNom").value=""; document.getElementById("profMatiere").value=""; document.getElementById("profPass").value="";
-  alert("✅ Prof ajouté : "+nom+" - Mot de passe : "+pass);
+  alert("✅ Prof ajouté : "+nom+" - Mot de passe : "+pass+" - Visible sur tous les téléphones");
   renderProfs(); updateLoginProf();
 }
 function renderProfs(){
@@ -324,20 +380,20 @@ function renderProfs(){
     </div></div>`;
   }).join("");
 }
-function toggleBloqueProf(i){ let profs=getProfs(); profs[i].bloque=!profs[i].bloque; setProfs(profs); alert(profs[i].bloque ? "🚫 "+profs[i].nom+" est bloqué." : "✅ "+profs[i].nom+" est débloqué."); renderProfs(); updateLoginProf(); }
-function changePassProf(i){ let profs=getProfs(); let nouveau=prompt("Nouveau mot de passe pour "+profs[i].nom+" :", profs[i].pass); if(nouveau===null) return; nouveau=nouveau.trim(); if(!nouveau){alert("Mot de passe vide.");return;} profs[i].pass=nouveau; setProfs(profs); alert("✅ Mot de passe changé pour "+profs[i].nom+" : "+nouveau); renderProfs(); }
-function deleteProf(i){ let profs=getProfs(); if(!confirm("Supprimer "+profs[i].nom+" ?"))return; profs.splice(i,1); setProfs(profs); renderProfs(); updateLoginProf(); alert("✅ Prof supprimé."); }
-function isLocked(){return localStorage.getItem("verite_lock_GLOBAL")==="1";}
+async function toggleBloqueProf(i){ let profs=getProfs(); profs[i].bloque=!profs[i].bloque; await setProfs(profs); alert(profs[i].bloque ? "🚫 "+profs[i].nom+" est bloqué." : "✅ "+profs[i].nom+" est débloqué."); renderProfs(); updateLoginProf(); }
+async function changePassProf(i){ let profs=getProfs(); let nouveau=prompt("Nouveau mot de passe pour "+profs[i].nom+" :", profs[i].pass); if(nouveau===null) return; nouveau=nouveau.trim(); if(!nouveau){alert("Mot de passe vide.");return;} profs[i].pass=nouveau; await setProfs(profs); alert("✅ Mot de passe changé pour "+profs[i].nom+" : "+nouveau); renderProfs(); }
+async function deleteProf(i){ let profs=getProfs(); if(!confirm("Supprimer "+profs[i].nom+" ?"))return; profs.splice(i,1); await setProfs(profs); renderProfs(); updateLoginProf(); alert("✅ Prof supprimé."); }
+function isLocked(){return cacheLocked===true;}
 function canEdit(){ if(!isLocked()) return true; return currentRole==="directeur"; }
 function renderLock(){
   let locked=isLocked();
   let isDir = currentRole==="directeur";
   if(isDir){
-    document.getElementById("roleBadge").innerHTML=`<div class="role-badge role-dir"><b>👔 CONNECTÉ EN : DIRECTEUR</b><span>Tu peux voir et modifier</span></div>`;
+    document.getElementById("roleBadge").innerHTML=`<div class="role-badge role-dir"><b>👔 CONNECTÉ EN : DIRECTEUR</b><span>Tu peux voir et modifier - En ligne</span></div>`;
   } else {
     document.getElementById("roleBadge").innerHTML = locked
       ? `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF${currentProfName?" - "+currentProfName:""}</b><span>Lecture seule - Tu peux voir, sans modifier</span></div>`
-      : `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF${currentProfName?" - "+currentProfName:""}</b><span>Tu peux voir et modifier</span></div>`;
+      : `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF${currentProfName?" - "+currentProfName:""}</b><span>Tu peux voir et modifier - En ligne</span></div>`;
   }
   if(locked && !isDir){
     document.getElementById("lockStatus").innerHTML = `<div class="lock-badge locked"><b>🔒 VERROUILLÉ - TOUTE L'ÉCOLE</b><span>Lecture seule</span></div>`;
@@ -346,13 +402,11 @@ function renderLock(){
   } else {
     document.getElementById("lockStatus").innerHTML = `<div class="lock-badge unlocked"><b>🔓 OUVERT - TOUTE L'ÉCOLE</b><span>Le Prof peut modifier</span></div>`;
   }
-  // PROF = seulement 1,2,3 - DIRECTEUR = tout
   document.getElementById("boxMoyGen").style.display = isDir ? "block" : "none";
   document.getElementById("boxLock").style.display = isDir ? "block" : "none";
   document.getElementById("boxStats").style.display = isDir ? "block" : "none";
   document.getElementById("boxPrintAll").style.display = isDir ? "block" : "none";
   document.getElementById("boxProfs").style.display = isDir ? "block" : "none";
-  // Sécurité : si le Prof essaie d'appeler les fonctions Directeur, on bloque
   if(!isDir){ document.getElementById("moyenneGeneraleBox").innerHTML=""; document.getElementById("tousBulletinsBox").innerHTML=""; document.getElementById("bulletinBox").innerHTML=""; }
   let btn=document.getElementById("mainLockBtn");
   let desc=document.getElementById("lockBtnDesc");
@@ -367,14 +421,14 @@ function renderLock(){
   let lbl=document.getElementById("printClasseLabel"); if(lbl) lbl.innerText=getClasse()+" - "+getPeriode();
   renderProfs();
 }
-function toggleLock(){
+async function toggleLock(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut verrouiller.");return;}
   let locked=isLocked();
-  if(!locked){ if(!confirm("🔒 Verrouiller TOUTE L'ÉCOLE ?"))return; localStorage.setItem("verite_lock_GLOBAL","1"); alert("✅ TOUTE L'ÉCOLE est verrouillée !"); }
-  else { if(!confirm("🔓 Déverrouiller TOUTE L'ÉCOLE ?"))return; localStorage.removeItem("verite_lock_GLOBAL"); alert("✅ TOUTE L'ÉCOLE est déverrouillée !"); }
+  if(!locked){ if(!confirm("🔒 Verrouiller TOUTE L'ÉCOLE ?"))return; cacheLocked=true; await setDoc(doc(db,"meta","lock"),{locked:true}); alert("✅ TOUTE L'ÉCOLE est verrouillée ! Sur tous les téléphones."); }
+  else { if(!confirm("🔓 Déverrouiller TOUTE L'ÉCOLE ?"))return; cacheLocked=false; await setDoc(doc(db,"meta","lock"),{locked:false}); alert("✅ TOUTE L'ÉCOLE est déverrouillée !"); }
   renderLock(); render();
 }
-function getRosterForClasse(c){return JSON.parse(localStorage.getItem("verite_roster_"+c)||"[]");}
+function getRosterForClasse(c){return cacheRoster[safeId(c)] || [];}
 function calculerGeneralePourClasse(c,periode){
   let roster=getRosterForClasse(c); let matieres=getAllMatieres(c); let res=[];
   roster.forEach(nom=>{
@@ -398,7 +452,7 @@ function voirStatsEcole(){
     parClasse.push({classe:c,periode,nb:rows.length,avecNotes:avecNotes.length,moy:moyClasse,admis,nonAdmis});
   });
   let moyEcole = totalAvecNotes ? (sommeGen/totalAvecNotes) : null; let pct = totalAvecNotes ? Math.round(totalAdmis/totalAvecNotes*100) : 0;
-  let html=`<p class="small"><b>État Global :</b> ${locked?"🔒 VERROUILLÉ":"🔓 OUVERT"}</p><div class="stat-grid">
+  let html=`<p class="small"><b>État Global :</b> ${locked?"🔒 VERROUILLÉ":"🔓 OUVERT"} - En ligne</p><div class="stat-grid">
     <div class="stat-card"><b>${totalEleves}</b><span>Élèves dans toute l'école</span></div>
     <div class="stat-card"><b>${moyEcole===null?"-":moyEcole.toFixed(2)}</b><span>Moyenne générale de l'école</span></div>
     <div class="stat-card" style="background:#dcfce7"><b style="color:#166534">${totalAdmis}</b><span>Admis (≥10)</span></div>
@@ -408,13 +462,13 @@ function voirStatsEcole(){
   document.getElementById("statsEcoleBox").innerHTML=html;
 }
 function allerClasse(c){ document.getElementById("classe").value=c; loadMatieres(); let acc1=document.getElementById("acc1"); if(acc1.classList.contains("hidden")){ acc1.classList.remove("hidden"); acc1.previousElementSibling.classList.add("open"); } document.getElementById("acc1").scrollIntoView({behavior:"smooth"}); }
-function getRosterKey(){return "verite_roster_"+getClasse();}
-function getRoster(){return JSON.parse(localStorage.getItem(getRosterKey())||"[]");}
-function setRoster(list){localStorage.setItem(getRosterKey(),JSON.stringify(list));}
-function getKey(){return "verite_notes_"+getClasse()+"_"+getPeriode()+"_"+document.getElementById("matiere").value;}
-function getNotes(){return JSON.parse(localStorage.getItem(getKey())||"{}");}
-function setNotes(obj){localStorage.setItem(getKey(),JSON.stringify(obj));}
-function getNotesFor(c,periode,matiere){return JSON.parse(localStorage.getItem("verite_notes_"+c+"_"+periode+"_"+matiere)||"{}");}
+function getRosterKey(){return safeId(getClasse());}
+function getRoster(){return cacheRoster[getRosterKey()] || [];}
+async function setRoster(list){ cacheRoster[getRosterKey()]=list; await setDoc(doc(db,"roster",getRosterKey()),{list}); }
+function getKey(){return safeId(getClasse()+"_"+getPeriode()+"_"+document.getElementById("matiere").value);}
+function getNotes(){return cacheNotes[getKey()] || {};}
+async function setNotes(obj){ cacheNotes[getKey()]=obj; await setDoc(doc(db,"notes",getKey()),{data:obj}); }
+function getNotesFor(c,periode,matiere){return cacheNotes[safeId(c+"_"+periode+"_"+matiere)] || {};}
 function getMoyenneMatiere(c,periode,matiere,nom){
   let notes=getNotesFor(c,periode,matiere); let o=notes[nom]; if(!o) return null;
   if(isPrimaire(c)){ if(o.comp!==""&&o.comp!==undefined&&!isNaN(o.comp)) return Number(o.comp); return null; }
@@ -452,7 +506,7 @@ document.getElementById("matiere")?.addEventListener("change",()=>{updateCoeffIn
 document.getElementById("classe")?.addEventListener("change",loadMatieres);
 document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";document.getElementById("tousBulletinsBox").innerHTML="";render();renderLock();});
 document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";document.getElementById("tousBulletinsBox").innerHTML="";render();renderLock();});
-function addEleve(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} let n=document.getElementById("nomEleve").value.trim(); if(!n){alert("Écris le nom de l'élève");return;} let roster=getRoster(); if(roster.includes(n)){alert("Cet élève est déjà dans la classe "+getClasse());return;} roster.push(n); setRoster(roster); document.getElementById("nomEleve").value=""; alert("✅ "+n+" ajouté en "+getClasse()); render(); }
+async function addEleve(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} let n=document.getElementById("nomEleve").value.trim(); if(!n){alert("Écris le nom de l'élève");return;} let roster=getRoster(); if(roster.includes(n)){alert("Cet élève est déjà dans la classe "+getClasse());return;} roster.push(n); await setRoster(roster); document.getElementById("nomEleve").value=""; alert("✅ "+n+" ajouté en "+getClasse()+" - Visible sur tous les téléphones"); render(); }
 function render(){
 let c=getClasse(); let roster=getRoster(); let notes=getNotes(); let tbody=document.getElementById("liste"); let thead=document.getElementById("theadRow"); if(!tbody) return;
 let sur=getSur(c); let blocked = isLocked() && currentRole!=="directeur"; let dis = blocked ? "disabled" : "";
@@ -465,11 +519,11 @@ if(isPrimaire(c)){
 }
 document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${roster.length}`;
 }
-function upd(nom,field,val){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");render();return;} let c=getClasse(); let sur=getSur(c); if(val!=="" && val!==null){ let n=Number(val); if(isNaN(n) || n<0 || n>sur){ alert("⚠️ En "+c+" les notes sont sur "+sur); render(); return; } } let notes=getNotes(); if(!notes[nom]) notes[nom]={}; notes[nom][field]=val; setNotes(notes); render(); }
-function del(nom){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} if(!confirm("Retirer "+nom+" ?"))return; let roster=getRoster().filter(x=>x!==nom); setRoster(roster); render(); }
-function saveNotes(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} alert("✅ Notes enregistrées !"); }
-function clearAll(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} if(!confirm("Effacer les notes ?"))return; localStorage.removeItem(getKey()); render(); }
-function clearRoster(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} if(!confirm("Supprimer TOUS les élèves ?"))return; localStorage.removeItem(getRosterKey()); render(); }
+async function upd(nom,field,val){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");render();return;} let c=getClasse(); let sur=getSur(c); if(val!=="" && val!==null){ let n=Number(val); if(isNaN(n) || n<0 || n>sur){ alert("⚠️ En "+c+" les notes sont sur "+sur); render(); return; } } let notes=getNotes(); if(!notes[nom]) notes[nom]={}; notes[nom][field]=val; await setNotes(notes); render(); }
+async function del(nom){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} if(!confirm("Retirer "+nom+" ?"))return; let roster=getRoster().filter(x=>x!==nom); await setRoster(roster); render(); }
+function saveNotes(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} alert("✅ Notes enregistrées en ligne ! Le Directeur les voit déjà."); }
+async function clearAll(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} if(!confirm("Effacer les notes ?"))return; await setNotes({}); render(); }
+async function clearRoster(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} if(!confirm("Supprimer TOUS les élèves ?"))return; await setRoster([]); render(); }
 function voirMoyenneGenerale(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut voir la Moyenne Générale.");return;}
   let c=getClasse(); let periode=getPeriode(); let sur=getSur(c); let rows=calculerGenerale(c,periode);
