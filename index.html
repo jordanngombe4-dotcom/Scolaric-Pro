@@ -39,7 +39,9 @@ th{background:#1e40af;color:white}
 .bulletin h3{text-align:center;color:#1e40af}
 .bulletin .head{text-align:center;line-height:1.6;font-size:13px;margin:10px 0}
 .bulletin .sign{display:flex;justify-content:space-between;margin-top:25px;font-size:12px;text-align:center;gap:8px}
-/* CORRECTION BULLETIN TABLEAU : Colonne Matière bloquée à gauche */
+/* Logo dans le bulletin */
+.bulletin-logo{text-align:center;margin-bottom:8px}
+.bulletin-logo img{width:85px;height:85px;object-fit:cover;border-radius:50%;border:3px solid #1e40af}
 .bulletin .table-wrap{overflow-x:auto}
 .bulletin table{min-width:520px;font-size:12px}
 .bulletin th,.bulletin td{padding:6px 4px;white-space:nowrap}
@@ -376,7 +378,7 @@ function voirMoyenneGenerale(){
   });
   document.getElementById("moyenneGeneraleBox").innerHTML=html;
 }
-// === 2. BULLETIN - FORME TABLEAU, MATIERE BLOQUEE A GAUCHE ===
+// === 2. BULLETIN - AVEC LOGO EN HAUT ===
 function voirBulletin(nom){
   let c=getClasse(); let periode=getPeriode(); let sur=getSur(c);
   let matieres=getAllMatieres(c);
@@ -386,8 +388,9 @@ function voirBulletin(nom){
   let gen=genObj.gen;
   let rang = gen===null ? "-" : idx+1;
   let html=`<div class="bulletin" id="printBulletin">
+    <div class="bulletin-logo"><img src="Logo.jpg" alt="Vérité"></div>
     <h3>COMPLEXE SCOLAIRE VÉRITÉ</h3>
-    <div class="head">EXCELLENCE - DISCIPLINE - RÉUSSITE<br>Brazzaville - 06 655 59 20<br><b>BULLETIN DE NOTES - Année 2026-2027</b></div>
+    <div class="head"><span style="color:#dc2626;font-weight:bold">EXCELLENCE - DISCIPLINE - RÉUSSITE</span><br>Brazzaville - 06 655 59 20<br><b>BULLETIN DE NOTES - Année 2026-2027</b></div>
     <p><b>Élève :</b> ${nom}<br><b>Classe :</b> ${c}<br><b>Période :</b> ${isPrimaire(c) ? "Composition de "+periode+" (Octobre à Juin)" : periode}<br><b>Notes sur :</b> ${sur}</p>
     <div class="table-wrap"><table><thead><tr>`;
   if(isPrimaire(c)){
