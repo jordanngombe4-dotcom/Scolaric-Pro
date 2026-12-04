@@ -68,6 +68,10 @@ th{background:#1e40af;color:white}
 .stat-card b{font-size:22px;display:block;color:#1e40af}
 .stat-card span{font-size:12px;color:#666}
 .stat-class{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:8px;border-left:5px solid #1e40af}
+.prof-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:10px;border-left:6px solid #1e40af}
+.prof-card.bloque{border-left-color:#dc2626;background:#fef2f2}
+.prof-card b{font-size:15px;display:block}
+.prof-card span{font-size:12px;color:#666}
 .btn-small{padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
 .hidden{display:none}
 .small{font-size:13px;color:#666;line-height:1.6}
@@ -119,9 +123,16 @@ th{background:#1e40af;color:white}
 <div class="section">
 <h2 class="no-print">🔐 Espace Prof / Directeur</h2>
 <div id="loginBox" class="box no-print">
-<p class="small">Pour tester : Directeur mot de passe <b>1234</b> - Prof mot de passe <b>1234</b></p>
+<p class="small">Directeur : mot de passe <b>1234</b><br>Prof : choisis ton nom + ton mot de passe. Si tu n'es pas encore dans la liste, utilise <b>1234</b> pour tester.</p>
 <label>Qui êtes-vous ?</label>
-<select id="role"><option value="directeur">Directeur</option><option value="prof">Professeur</option></select>
+<select id="role" onchange="updateLoginProf()">
+<option value="directeur">Directeur</option>
+<option value="prof">Professeur</option>
+</select>
+<div id="profLoginDiv" class="hidden">
+<label>Choisis ton nom</label>
+<select id="profSelect"></select>
+</div>
 <label>Mot de passe</label>
 <input type="password" id="pass" placeholder="1234">
 <button class="action" onclick="login()">Se connecter</button>
@@ -199,7 +210,7 @@ th{background:#1e40af;color:white}
 <div class="box no-print" id="boxLock" style="border:2px solid #dc2626">
 <div class="acc-head" onclick="toggleAcc('acc5',this)"><h3>5. 🔒 Verrouillage GLOBAL - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
 <div id="acc5" class="acc-body hidden">
-<p class="small"><b>Ça verrouille TOUTE L'ÉCOLE en 1 clic.</b><br>CP1, CM2, 6ème, Terminale D... TOUT.<br><br><b>Verrouillé = Lecture seule pour le Prof.</b><br><b>Déverrouillé = Le Prof peut modifier.</b></p>
+<p class="small"><b>Ça verrouille TOUTE L'ÉCOLE en 1 clic.</b><br><b>Verrouillé = Lecture seule pour le Prof.</b><br><b>Déverrouillé = Le Prof peut modifier.</b></p>
 <button class="action red" id="mainLockBtn" onclick="toggleLock()">🔒 Verrouiller TOUTE L'ÉCOLE</button>
 <p class="small" id="lockBtnDesc">Après ça, le Prof pourra voir, sans modifier.</p>
 </div>
@@ -217,14 +228,25 @@ th{background:#1e40af;color:white}
 <div class="box no-print" id="boxPrintAll" style="border:2px solid #16a34a">
 <div class="acc-head" onclick="toggleAcc('acc7',this)"><h3>7. 🖨️ Imprimer TOUS les Bulletins - 1 Clic</h3><span class="acc-arrow">▼</span></div>
 <div id="acc7" class="acc-body hidden">
-<p class="small">Ça imprime <b>tous les bulletins de la classe choisie</b> en 1 fois.<br>Ex : Terminale D - Trimestre 1 = tous les élèves, 1 bulletin par page.</p>
+<p class="small">Ça imprime <b>tous les bulletins de la classe choisie</b> en 1 fois.</p>
 <button class="action green" id="btnPrintAll" onclick="voirTousBulletins()">🖨️ Voir TOUS les Bulletins de <span id="printClasseLabel"></span></button>
-<!-- Le bouton reste ici, mais les bulletins s'affichent EN BAS, hors de cette case -->
-<p class="small">👇 Après avoir cliqué, descends tout en bas de la page, tu verras tous les bulletins.</p>
+<p class="small">👇 Après avoir cliqué, descends tout en bas de la page.</p>
 </div>
 </div>
 
-<!-- BULLETINS HORS DES CASES no-print : ILS S'IMPRIMENT VRAIMENT -->
+<!-- 8. D : GÉRER LES PROFS - DIRECTEUR SEULEMENT -->
+<div class="box no-print" id="boxProfs" style="border:2px solid #7c3aed">
+<div class="acc-head" onclick="toggleAcc('acc8',this)"><h3>8. 👨‍🏫 Gérer les Profs - Directeur Seulement</h3><span class="acc-arrow">▼</span></div>
+<div id="acc8" class="acc-body hidden">
+<p class="small">Ajoute un prof, donne-lui son mot de passe. Tu peux le bloquer, changer son mot de passe, ou le supprimer.<br>Un prof bloqué ne peut plus se connecter.</p>
+<input id="profNom" placeholder="Nom du Prof ex: M. Mbemba">
+<input id="profMatiere" placeholder="Matière / Classe ex: Maths - Terminale D">
+<input id="profPass" placeholder="Mot de passe ex: 2026">
+<button class="action" style="background:#7c3aed" onclick="addProf()">+ Ajouter ce Prof</button>
+<div id="listeProfs" style="margin-top:12px"></div>
+</div>
+</div>
+
 <div id="bulletinBox"></div>
 <div id="tousBulletinsBox"></div>
 
@@ -236,6 +258,7 @@ th{background:#1e40af;color:white}
 
 <script>
 let currentRole="prof";
+let currentProfName="";
 const ALL_CLASSES=["CP1","CP2","CE1","CE2","CM1","CM2","6ème","5ème","4ème","3ème","Seconde A","Seconde C","Première A","Première D","Terminale A","Terminale D"];
 const COEFF = {
 "CP1":{},"CP2":{},"CE1":{},"CE2":{},"CM1":{},
@@ -263,6 +286,69 @@ function getAllMatieres(c){
   if(isPrimaire(c)) return MATIERES_PRIMAIRE;
   return Object.keys(COEFF[c]||{});
 }
+// === D : GESTION DES PROFS ===
+function getProfs(){return JSON.parse(localStorage.getItem("verite_profs")||"[]");}
+function setProfs(list){localStorage.setItem("verite_profs",JSON.stringify(list));}
+function updateLoginProf(){
+  let role=document.getElementById("role").value;
+  let div=document.getElementById("profLoginDiv");
+  let sel=document.getElementById("profSelect");
+  let profs=getProfs();
+  if(role==="prof" && profs.length){
+    div.classList.remove("hidden");
+    sel.innerHTML=profs.map(p=>`<option>${p.nom}</option>`).join("") + `<option value="__autre__">Autre / Test (1234)</option>`;
+  } else {
+    div.classList.add("hidden");
+  }
+}
+function addProf(){
+  if(currentRole!=="directeur"){alert("Seul le Directeur peut ajouter un prof.");return;}
+  let nom=document.getElementById("profNom").value.trim();
+  let mat=document.getElementById("profMatiere").value.trim();
+  let pass=document.getElementById("profPass").value.trim();
+  if(!nom||!mat||!pass){alert("Remplis : Nom + Matière + Mot de passe");return;}
+  let profs=getProfs();
+  if(profs.find(p=>p.nom.toLowerCase()===nom.toLowerCase())){alert("Ce prof existe déjà.");return;}
+  profs.push({nom,matiere:mat,pass,bloque:false});
+  setProfs(profs);
+  document.getElementById("profNom").value=""; document.getElementById("profMatiere").value=""; document.getElementById("profPass").value="";
+  alert("✅ Prof ajouté : "+nom+" - Mot de passe : "+pass);
+  renderProfs(); updateLoginProf();
+}
+function renderProfs(){
+  let profs=getProfs();
+  let box=document.getElementById("listeProfs");
+  if(!box) return;
+  if(!profs.length){box.innerHTML="<p class='small'>Aucun prof ajouté pour l'instant. Ajoute ton premier prof ci-dessus.</p>";return;}
+  box.innerHTML=`<p class="small"><b>${profs.length} prof(s) :</b></p>` + profs.map((p,i)=>{
+    let esc=p.nom.replace(/'/g,"\\'");
+    return `<div class="prof-card ${p.bloque?"bloque":""}"><b>${p.nom} ${p.bloque?"🚫 BLOQUÉ":"✅ Actif"}</b><span>${p.matiere} - Mot de passe : ${p.pass}</span><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+    <button class="btn-small" style="background:${p.bloque?"#16a34a":"#dc2626"};color:white" onclick="toggleBloqueProf(${i})">${p.bloque?"🔓 Débloquer":"🚫 Bloquer"}</button>
+    <button class="btn-small" style="background:#ea580c;color:white" onclick="changePassProf(${i})">🔑 Changer mot de passe</button>
+    <button class="btn-small" style="background:#6b7280;color:white" onclick="deleteProf(${i})">🗑️ Supprimer</button>
+    </div></div>`;
+  }).join("");
+}
+function toggleBloqueProf(i){
+  let profs=getProfs(); profs[i].bloque=!profs[i].bloque; setProfs(profs);
+  alert(profs[i].bloque ? "🚫 "+profs[i].nom+" est bloqué. Il ne peut plus se connecter." : "✅ "+profs[i].nom+" est débloqué.");
+  renderProfs(); updateLoginProf();
+}
+function changePassProf(i){
+  let profs=getProfs();
+  let nouveau=prompt("Nouveau mot de passe pour "+profs[i].nom+" :", profs[i].pass);
+  if(nouveau===null) return; nouveau=nouveau.trim();
+  if(!nouveau){alert("Mot de passe vide, annulé.");return;}
+  profs[i].pass=nouveau; setProfs(profs);
+  alert("✅ Mot de passe changé pour "+profs[i].nom+" : "+nouveau);
+  renderProfs();
+}
+function deleteProf(i){
+  let profs=getProfs();
+  if(!confirm("Supprimer "+profs[i].nom+" ? Il ne pourra plus se connecter."))return;
+  profs.splice(i,1); setProfs(profs); renderProfs(); updateLoginProf();
+  alert("✅ Prof supprimé.");
+}
 function isLocked(){return localStorage.getItem("verite_lock_GLOBAL")==="1";}
 function canEdit(){ if(!isLocked()) return true; return currentRole==="directeur"; }
 function renderLock(){
@@ -271,8 +357,8 @@ function renderLock(){
     document.getElementById("roleBadge").innerHTML=`<div class="role-badge role-dir"><b>👔 CONNECTÉ EN : DIRECTEUR</b><span>Tu peux voir et modifier</span></div>`;
   } else {
     document.getElementById("roleBadge").innerHTML = locked
-      ? `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF</b><span>Lecture seule - Tu peux voir, sans modifier</span></div>`
-      : `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF</b><span>Tu peux voir et modifier</span></div>`;
+      ? `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF${currentProfName?" - "+currentProfName:""}</b><span>Lecture seule - Tu peux voir, sans modifier</span></div>`
+      : `<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF${currentProfName?" - "+currentProfName:""}</b><span>Tu peux voir et modifier</span></div>`;
   }
   if(locked && currentRole!=="directeur"){
     document.getElementById("lockStatus").innerHTML = `<div class="lock-badge locked"><b>🔒 VERROUILLÉ - TOUTE L'ÉCOLE</b><span>Lecture seule</span></div>`;
@@ -283,6 +369,7 @@ function renderLock(){
   }
   document.getElementById("boxLock").style.display = currentRole==="directeur" ? "block" : "none";
   document.getElementById("boxStats").style.display = currentRole==="directeur" ? "block" : "none";
+  document.getElementById("boxProfs").style.display = currentRole==="directeur" ? "block" : "none";
   document.getElementById("boxPrintAll").style.display = "block";
   let btn=document.getElementById("mainLockBtn");
   let desc=document.getElementById("lockBtnDesc");
@@ -297,6 +384,7 @@ function renderLock(){
   document.getElementById("lockMsgEleve").innerText = blocked ? "🔒 Verrouillé : Lecture seule." : "";
   document.getElementById("stats").innerText = `Classe : ${getClasse()} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${getRoster().length}`;
   let lbl=document.getElementById("printClasseLabel"); if(lbl) lbl.innerText=getClasse()+" - "+getPeriode();
+  renderProfs();
 }
 function toggleLock(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut verrouiller / déverrouiller.");return;}
@@ -380,13 +468,37 @@ function calculerGenerale(c,periode){ return calculerGeneralePourClasse(c,period
 function toggleAcc(id,head){ let el=document.getElementById(id); let isHidden=el.classList.contains("hidden"); el.classList.toggle("hidden"); if(head) head.classList.toggle("open",isHidden); if(id==="acc3" && isHidden) document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode(); }
 function show(id){ ["home","classes","espace"].forEach(x=>document.getElementById(x).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); window.scrollTo(0,0); }
 function login(){
-let p=document.getElementById("pass").value; if(p!=="1234"){alert("Mot de passe incorrect.");return;}
-currentRole=document.getElementById("role").value;
+let role=document.getElementById("role").value;
+let p=document.getElementById("pass").value;
+if(role==="directeur"){
+  if(p!=="1234"){alert("Mot de passe Directeur incorrect.");return;}
+  currentProfName="";
+} else {
+  // Prof : si des profs existent, on vérifie le mot de passe du prof choisi
+  let profs=getProfs();
+  if(profs.length){
+    let choisi=document.getElementById("profSelect").value;
+    if(choisi==="__autre__"){
+      if(p!=="1234"){alert("Mot de passe incorrect. Pour tester : 1234");return;}
+      currentProfName="Test";
+    } else {
+      let prof=profs.find(x=>x.nom===choisi);
+      if(!prof){alert("Prof introuvable.");return;}
+      if(prof.bloque){alert("🚫 Ton compte est bloqué par le Directeur. Vois le Directeur.");return;}
+      if(p!==prof.pass){alert("Mot de passe incorrect pour "+prof.nom+".");return;}
+      currentProfName=prof.nom;
+    }
+  } else {
+    if(p!=="1234"){alert("Mot de passe incorrect. Pour tester : 1234");return;}
+    currentProfName="";
+  }
+}
+currentRole=role;
 document.getElementById("loginBox").classList.add("hidden"); document.getElementById("dash").classList.remove("hidden");
-document.getElementById("welcome").innerText = currentRole==="directeur" ? "👋 Bonjour Directeur" : "👋 Bonjour Professeur";
+document.getElementById("welcome").innerText = currentRole==="directeur" ? "👋 Bonjour Directeur" : "👋 Bonjour Professeur"+(currentProfName?" - "+currentProfName:"");
 loadMatieres(); render(); renderLock();
 }
-function logout(){document.getElementById("loginBox").classList.remove("hidden");document.getElementById("dash").classList.add("hidden");document.getElementById("pass").value="";}
+function logout(){currentProfName="";document.getElementById("loginBox").classList.remove("hidden");document.getElementById("dash").classList.add("hidden");document.getElementById("pass").value="";updateLoginProf();}
 function loadMatieres(){
 let c=getClasse(); let sel=document.getElementById("matiere"); let list=getAllMatieres(c); sel.innerHTML=list.map(m=>`<option>${m}</option>`).join("");
 if(isPrimaire(c)){ document.getElementById("periodePrimaire").classList.remove("hidden"); document.getElementById("periodeSecondaire").classList.add("hidden"); document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+"."; }
@@ -451,7 +563,7 @@ function voirTousBulletins(){
   document.getElementById("tousBulletinsBox").innerHTML=html;
   document.getElementById("tousBulletinsBox").scrollIntoView({behavior:"smooth"});
 }
-loadMatieres();
+loadMatieres(); updateLoginProf();
 </script>
 </body>
-  </html>
+</html>
