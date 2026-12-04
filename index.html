@@ -31,6 +31,11 @@ button.green{background:#16a34a} button.red{background:#dc2626} button.gray{back
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;min-width:560px}
 th,td{border:1px solid #ddd;padding:7px;text-align:center}
 th{background:#1e40af;color:white}
+/* NOUVEAU : Cartes Moyenne Générale - bien sur téléphone */
+.gen-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:10px;border-left:6px solid #1e40af}
+.gen-card b.nom{font-size:15px;display:block}
+.gen-card .moy{font-size:18px;font-weight:bold}
+.gen-card .detail{font-size:12px;color:#666;line-height:1.6;word-break:break-word}
 .hidden{display:none}
 .small{font-size:13px;color:#666;line-height:1.6}
 </style>
@@ -263,7 +268,7 @@ let thead=document.getElementById("theadRow");
 if(!tbody) return;
 let sur=getSur(c);
 if(isPrimaire(c)){
-  thead.innerHTML=`<th>Élève</th><th>Composition ${getPeriode()}</th><th>Moy. Matière</th><th></th>`;
+  thead.innerHTML=`<th>Élève</th><th>Composition ${getPeriode()}</th><th>Moy.</th><th></th>`;
   tbody.innerHTML=roster.map((nom,i)=>{
     let val = notes[nom]?.comp || "";
     let moy=(val!==""&&!isNaN(val)) ? Number(val).toFixed(2) : "-";
@@ -273,7 +278,7 @@ if(isPrimaire(c)){
   roster.forEach(nom=>{let v=notes[nom]?.comp; if(v!==""&&v!==undefined&&!isNaN(v)){total+=Number(v);count++;}});
   document.getElementById("moyGen").innerHTML = count? `<div class="box" style="background:#eff6ff"><b>Moyenne de la classe en ${document.getElementById("matiere").value} - ${getPeriode()} : ${(total/count).toFixed(2)} / ${sur}</b><br><span class="small">Nombre d'élèves : ${roster.length} - Année Octobre à Juin</span></div>` : "";
 } else {
-  thead.innerHTML=`<th>Élève</th><th>D1</th><th>D2</th><th>Examen</th><th>Moy. Matière</th><th></th>`;
+  thead.innerHTML=`<th>Élève</th><th>D1</th><th>D2</th><th>Exam</th><th>Moy.</th><th></th>`;
   tbody.innerHTML=roster.map((nom,i)=>{
     let o=notes[nom]||{};
     let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number);
@@ -285,7 +290,7 @@ if(isPrimaire(c)){
   roster.forEach(nom=>{let o=notes[nom]||{};let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number); if(vals.length){total+=vals.reduce((a,b)=>a+b,0)/vals.length; count++;}});
   document.getElementById("moyGen").innerHTML = count? `<div class="box" style="background:#eff6ff"><b>Moyenne de la classe en ${document.getElementById("matiere").value} : ${(total/count).toFixed(2)} / ${sur}</b><br><span class="small">Nombre d'élèves : ${roster.length}</span></div>` : "";
 }
-document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves dans la classe : ${roster.length}`;
+document.getElementById("stats").innerText = `Classe : ${c} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${roster.length}`;
 }
 function upd(nom,field,val){
   let c=getClasse();
@@ -317,7 +322,7 @@ function clearRoster(){
   if(!confirm("Supprimer TOUS les élèves de "+getClasse()+" ? Attention, c'est définitif."))return;
   localStorage.removeItem(getRosterKey()); render();
 }
-// === 1. MOYENNE GENERALE AVEC COEFFICIENTS ===
+// === 1. MOYENNE GENERALE AVEC COEFFICIENTS - VERSION CARTES TELEPHONE ===
 function voirMoyenneGenerale(){
   let c=getClasse();
   let periode=getPeriode();
@@ -352,16 +357,16 @@ function voirMoyenneGenerale(){
     rows.push({nom,gen,formule,detail});
   });
   rows.sort((a,b)=>(b.gen??-1)-(a.gen??-1));
-  let html=`<div class="table-wrap"><table><thead><tr><th>Rang</th><th>Élève</th><th>Moy. Générale / ${sur}</th><th>Appréciation</th></tr></thead><tbody>`;
+  let html=`<p class="small"><b>Classement ${c} - ${periode}</b></p>`;
   rows.forEach((r,i)=>{
     let app = r.gen===null ? "-" : r.gen>=16 ? "Excellent" : r.gen>=14 ? "Très Bien" : r.gen>=12 ? "Bien" : r.gen>=10 ? "Passable" : "Insuffisant";
     let color = r.gen===null ? "#666" : r.gen>=10 ? "#166534" : "#991b1b";
-    html+=`<tr><td><b>${r.gen===null?"-":i+1}</b></td><td style="text-align:left">${r.nom}</td><td><b style="color:${color}">${r.gen===null?"-":r.gen.toFixed(2)+" / "+sur}</b></td><td>${app}</td></tr>`;
+    html+=`<div class="gen-card">
+      <b class="nom">🏅 ${r.gen===null?"-":i+1} - ${r.nom}</b>
+      <div class="moy" style="color:${color}">${r.gen===null?"Aucune note":r.gen.toFixed(2)+" / "+sur} - ${app}</div>
+      <div class="detail"><b>Calcul :</b> ${r.formule||"Aucune note"}<br>${r.detail.join(" | ")||""}</div>
+    </div>`;
   });
-  html+=`</tbody></table></div>`;
-  html+=`<p class="small" style="margin-top:10px"><b>Comment c'est calculé pour ${c} - ${periode} :</b><br>`;
-  rows.forEach(r=>{html+=`<b>${r.nom}</b> : ${r.formule||"Aucune note"}<br><span style="color:#888">${r.detail.join(" | ")||"Aucune note"}</span><br>`;});
-  html+=`</p>`;
   document.getElementById("moyenneGeneraleBox").innerHTML=html;
 }
 loadMatieres();
