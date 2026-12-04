@@ -71,7 +71,7 @@ th{background:#1e40af;color:white}
 .btn-small{padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
 .hidden{display:none}
 .small{font-size:13px;color:#666;line-height:1.6}
-@media print{ header,.topbtn,.hero,#home,#classes,footer,.no-print{display:none!important} #espace{display:block!important} .box{box-shadow:none;border:none} .bulletin{border:none;page-break-after:always;break-after:page} .bulletin:last-child{page-break-after:auto} }
+@media print{ header,.topbtn,.hero,#home,#classes,footer,.no-print{display:none!important} #espace{display:block!important} .box{box-shadow:none;border:none} .bulletin{border:2px solid #1e40af;page-break-after:always;break-after:page} .bulletin:last-child{page-break-after:auto;break-after:auto} }
 </style>
 </head>
 <body>
@@ -214,17 +214,19 @@ th{background:#1e40af;color:white}
 </div>
 </div>
 
-<!-- 7. C : IMPRIMER TOUS LES BULLETINS EN 1 CLIC -->
 <div class="box no-print" id="boxPrintAll" style="border:2px solid #16a34a">
 <div class="acc-head" onclick="toggleAcc('acc7',this)"><h3>7. 🖨️ Imprimer TOUS les Bulletins - 1 Clic</h3><span class="acc-arrow">▼</span></div>
 <div id="acc7" class="acc-body hidden">
-<p class="small">Ça imprime <b>tous les bulletins de la classe choisie</b> en 1 fois.<br>Ex : Terminale D - Trimestre 1 = tous les élèves de Terminale D, 1 bulletin par page.<br>Tu n'as plus à cliquer élève par élève.</p>
+<p class="small">Ça imprime <b>tous les bulletins de la classe choisie</b> en 1 fois.<br>Ex : Terminale D - Trimestre 1 = tous les élèves, 1 bulletin par page.</p>
 <button class="action green" id="btnPrintAll" onclick="voirTousBulletins()">🖨️ Voir TOUS les Bulletins de <span id="printClasseLabel"></span></button>
-<div id="tousBulletinsBox"></div>
+<!-- Le bouton reste ici, mais les bulletins s'affichent EN BAS, hors de cette case -->
+<p class="small">👇 Après avoir cliqué, descends tout en bas de la page, tu verras tous les bulletins.</p>
 </div>
 </div>
 
+<!-- BULLETINS HORS DES CASES no-print : ILS S'IMPRIMENT VRAIMENT -->
 <div id="bulletinBox"></div>
+<div id="tousBulletinsBox"></div>
 
 </div>
 </div>
@@ -333,8 +335,6 @@ function calculerGeneralePourClasse(c,periode){
 }
 function voirStatsEcole(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut voir les statistiques.");return;}
-  let mois=document.getElementById("mois").value;
-  let trim=document.getElementById("trim").value;
   let totalEleves=0, totalAvecNotes=0, sommeGen=0, totalAdmis=0, totalNonAdmis=0;
   let parClasse=[]; let meilleure=null; let locked=isLocked();
   ALL_CLASSES.forEach(c=>{
@@ -423,7 +423,6 @@ function voirMoyenneGenerale(){
   rows.forEach((r,i)=>{ let app=getAppreciation(r.gen); let color = r.gen===null ? "#666" : r.gen>=10 ? "#166534" : "#991b1b"; let esc=r.nom.replace(/'/g,"\\'"); html+=`<div class="gen-card"><b class="nom">🏅 ${r.gen===null?"-":i+1} - ${r.nom}</b><div class="moy" style="color:${color}">${r.gen===null?"Aucune note":r.gen.toFixed(2)+" / "+sur} - ${app}</div><button class="btn-small" style="background:#1e40af;color:white;margin-top:8px" onclick="voirBulletin('${esc}')">📄 Voir son Bulletin</button></div>`; });
   document.getElementById("moyenneGeneraleBox").innerHTML=html;
 }
-// === C : GENERER UN BULLETIN (utilisé pour 1 seul ou pour TOUS) ===
 function genererBulletinHTML(nom,avecBoutons){
   let c=getClasse(); let periode=getPeriode(); let sur=getSur(c); let matieres=getAllMatieres(c); let rows=calculerGenerale(c,periode);
   let idx=rows.findIndex(r=>r.nom===nom); let genObj=rows[idx]||{gen:null}; let gen=genObj.gen; let rang = gen===null ? "-" : idx+1;
@@ -437,15 +436,17 @@ function genererBulletinHTML(nom,avecBoutons){
   return html;
 }
 function voirBulletin(nom){
+  document.getElementById("tousBulletinsBox").innerHTML="";
   document.getElementById("bulletinBox").innerHTML=genererBulletinHTML(nom,true);
   document.getElementById("bulletinBox").scrollIntoView({behavior:"smooth"});
 }
 function voirTousBulletins(){
   let c=getClasse(); let periode=getPeriode();
   let rows=calculerGenerale(c,periode);
-  if(!rows.length){document.getElementById("tousBulletinsBox").innerHTML="<p class='small'>Aucun élève dans cette classe.</p>";return;}
-  if(!confirm("Imprimer TOUS les bulletins de "+c+" - "+periode+" ?\nIl y a "+rows.length+" élèves.\nÇa va faire "+rows.length+" pages, 1 bulletin par page."))return;
-  let html=`<div class="no-print" style="margin-top:12px;background:#dcfce7;padding:12px;border-radius:10px;text-align:center"><b>✅ ${rows.length} bulletins prêts - ${c} - ${periode}</b><br><span class="small">Chaque bulletin sera sur sa propre page à l'impression.</span><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-small" style="background:#16a34a;color:white;flex:1" onclick="window.print()">🖨️ Imprimer TOUS / PDF</button><button class="btn-small" style="background:#6b7280;color:white;flex:1" onclick="document.getElementById('tousBulletinsBox').innerHTML=''">Fermer</button></div></div>`;
+  if(!rows.length){alert("Aucun élève dans cette classe.");return;}
+  if(!confirm("Afficher TOUS les bulletins de "+c+" - "+periode+" ?\nIl y a "+rows.length+" élèves."))return;
+  document.getElementById("bulletinBox").innerHTML="";
+  let html=`<div class="no-print" style="margin-top:12px;background:#dcfce7;padding:12px;border-radius:10px;text-align:center"><b>✅ ${rows.length} bulletins prêts - ${c} - ${periode}</b><br><span class="small">Descends en bas, tu verras tous les bulletins. Chaque bulletin = 1 page.</span><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-small" style="background:#16a34a;color:white;flex:1" onclick="window.print()">🖨️ Imprimer TOUS / PDF</button><button class="btn-small" style="background:#6b7280;color:white;flex:1" onclick="document.getElementById('tousBulletinsBox').innerHTML=''">Fermer</button></div></div>`;
   rows.forEach(r=>{ html+=genererBulletinHTML(r.nom,false); });
   document.getElementById("tousBulletinsBox").innerHTML=html;
   document.getElementById("tousBulletinsBox").scrollIntoView({behavior:"smooth"});
@@ -453,4 +454,4 @@ function voirTousBulletins(){
 loadMatieres();
 </script>
 </body>
-</html>
+  </html>
