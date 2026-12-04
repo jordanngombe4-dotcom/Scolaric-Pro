@@ -26,7 +26,7 @@ footer{background:#000;color:#aaa;text-align:center;padding:12px;font-size:12px}
 .box{background:white;padding:20px;border-radius:15px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:15px}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
 button.action{width:100%;padding:13px;border:none;border-radius:10px;background:#1e40af;color:white;font-weight:bold;cursor:pointer;margin-top:8px}
-button.green{background:#16a34a} button.red{background:#dc2626} button.gray{background:#6b7280}
+button.green{background:#16a34a} button.red{background:#dc2626} button.gray{background:#6b7280} button.orange{background:#ea580c}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;min-width:560px}
 th,td{border:1px solid #ddd;padding:7px;text-align:center}
@@ -138,6 +138,14 @@ th{background:#1e40af;color:white}
 <button class="action gray" onclick="clearRoster()">🗑️ Supprimer tous les élèves de cette classe</button>
 <div id="moyGen" style="margin-top:15px"></div>
 </div>
+
+<div class="box">
+<h3>4. 📊 Moyenne Générale avec Coefficients</h3>
+<p class="small">Clique pour voir la moyenne générale de chaque élève pour cette période. Calculée avec les coefficients de la classe.</p>
+<button class="action orange" onclick="voirMoyenneGenerale()">📊 Voir les Moyennes Générales</button>
+<div id="moyenneGeneraleBox"></div>
+</div>
+
 </div>
 </div>
 </div>
@@ -165,14 +173,31 @@ function isPrimaire(c){return PRIMAIRES.includes(c);}
 function getSur(c){return (["CP1","CP2","CE1"].includes(c))?10:20;}
 function getPeriode(){let c=document.getElementById("classe").value; return isPrimaire(c) ? document.getElementById("mois").value : document.getElementById("trim").value;}
 function getClasse(){return document.getElementById("classe").value;}
-// NOUVEAU : Liste des élèves = par CLASSE (pas par matière)
+function getAllMatieres(c){
+  if(c==="CM2") return ["Français","Mathématiques","Étude du Milieu","EPS"];
+  if(isPrimaire(c)) return MATIERES_PRIMAIRE;
+  return Object.keys(COEFF[c]||{});
+}
 function getRosterKey(){return "verite_roster_"+getClasse();}
 function getRoster(){return JSON.parse(localStorage.getItem(getRosterKey())||"[]");}
 function setRoster(list){localStorage.setItem(getRosterKey(),JSON.stringify(list));}
-// Notes = par CLASSE + PERIODE + MATIERE
 function getKey(){return "verite_notes_"+getClasse()+"_"+getPeriode()+"_"+document.getElementById("matiere").value;}
 function getNotes(){return JSON.parse(localStorage.getItem(getKey())||"{}");}
 function setNotes(obj){localStorage.setItem(getKey(),JSON.stringify(obj));}
+function getNotesFor(c,periode,matiere){return JSON.parse(localStorage.getItem("verite_notes_"+c+"_"+periode+"_"+matiere)||"{}");}
+function getMoyenneMatiere(c,periode,matiere,nom){
+  let notes=getNotesFor(c,periode,matiere);
+  let o=notes[nom];
+  if(!o) return null;
+  if(isPrimaire(c)){
+    if(o.comp!==""&&o.comp!==undefined&&!isNaN(o.comp)) return Number(o.comp);
+    return null;
+  } else {
+    let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number);
+    if(vals.length) return vals.reduce((a,b)=>a+b,0)/vals.length;
+    return null;
+  }
+}
 function show(id){
 ["home","classes","espace"].forEach(x=>document.getElementById(x).classList.add("hidden"));
 document.getElementById(id).classList.remove("hidden");
@@ -191,8 +216,7 @@ function logout(){document.getElementById("loginBox").classList.remove("hidden")
 function loadMatieres(){
 let c=getClasse();
 let sel=document.getElementById("matiere");
-let list = isPrimaire(c) ? MATIERES_PRIMAIRE : Object.keys(COEFF[c]||{});
-if(c==="CM2") list=["Français","Mathématiques","Étude du Milieu","EPS"];
+let list=getAllMatieres(c);
 sel.innerHTML=list.map(m=>`<option>${m}</option>`).join("");
 if(isPrimaire(c)){
   document.getElementById("periodePrimaire").classList.remove("hidden");
@@ -205,6 +229,7 @@ if(isPrimaire(c)){
 }
 updateCoeffInfo();
 document.getElementById("titreClasse").innerText = c+" - "+getPeriode();
+document.getElementById("moyenneGeneraleBox").innerHTML="";
 render();
 }
 function updateCoeffInfo(){
@@ -216,8 +241,8 @@ document.getElementById("coeffInfo").innerText = `Classe ${c} - ${periode} - Not
 }
 document.getElementById("matiere")?.addEventListener("change",()=>{updateCoeffInfo();render();});
 document.getElementById("classe")?.addEventListener("change",loadMatieres);
-document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";render();});
-document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();render();});
+document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";document.getElementById("moyenneGeneraleBox").innerHTML="";render();});
+document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";render();});
 function addEleve(){
 let n=document.getElementById("nomEleve").value.trim();
 if(!n){alert("Écris le nom de l'élève");return;}
@@ -291,6 +316,53 @@ function clearAll(){
 function clearRoster(){
   if(!confirm("Supprimer TOUS les élèves de "+getClasse()+" ? Attention, c'est définitif."))return;
   localStorage.removeItem(getRosterKey()); render();
+}
+// === 1. MOYENNE GENERALE AVEC COEFFICIENTS ===
+function voirMoyenneGenerale(){
+  let c=getClasse();
+  let periode=getPeriode();
+  let roster=getRoster();
+  let matieres=getAllMatieres(c);
+  let sur=getSur(c);
+  if(!roster.length){document.getElementById("moyenneGeneraleBox").innerHTML="<p class='small'>Aucun élève dans cette classe.</p>";return;}
+  let rows=[];
+  roster.forEach(nom=>{
+    let totalPoints=0, totalCoeff=0, nbMat=0, totalSimple=0;
+    let detail=[];
+    matieres.forEach(m=>{
+      let moy=getMoyenneMatiere(c,periode,m,nom);
+      if(moy!==null){
+        let coeff = COEFF[c] && COEFF[c][m] ? COEFF[c][m] : 1;
+        let isSansCoeff = ["CP1","CP2","CE1","CE2","CM1"].includes(c);
+        if(isSansCoeff){
+          totalSimple+=moy; nbMat++;
+          detail.push(m+" : "+moy.toFixed(2));
+        } else {
+          totalPoints+=moy*coeff; totalCoeff+=coeff;
+          detail.push(m+" : "+moy.toFixed(2)+" x"+coeff+" = "+(moy*coeff).toFixed(2));
+        }
+      }
+    });
+    let gen=null, formule="";
+    if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){
+      if(nbMat) {gen=totalSimple/nbMat; formule="Total points "+totalSimple.toFixed(2)+" / "+nbMat+" matières (Pas de coeff)";}
+    } else {
+      if(totalCoeff) {gen=totalPoints/totalCoeff; formule="Total pondéré "+totalPoints.toFixed(2)+" / Total coeff "+totalCoeff;}
+    }
+    rows.push({nom,gen,formule,detail});
+  });
+  rows.sort((a,b)=>(b.gen??-1)-(a.gen??-1));
+  let html=`<div class="table-wrap"><table><thead><tr><th>Rang</th><th>Élève</th><th>Moy. Générale / ${sur}</th><th>Appréciation</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    let app = r.gen===null ? "-" : r.gen>=16 ? "Excellent" : r.gen>=14 ? "Très Bien" : r.gen>=12 ? "Bien" : r.gen>=10 ? "Passable" : "Insuffisant";
+    let color = r.gen===null ? "#666" : r.gen>=10 ? "#166534" : "#991b1b";
+    html+=`<tr><td><b>${r.gen===null?"-":i+1}</b></td><td style="text-align:left">${r.nom}</td><td><b style="color:${color}">${r.gen===null?"-":r.gen.toFixed(2)+" / "+sur}</b></td><td>${app}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  html+=`<p class="small" style="margin-top:10px"><b>Comment c'est calculé pour ${c} - ${periode} :</b><br>`;
+  rows.forEach(r=>{html+=`<b>${r.nom}</b> : ${r.formule||"Aucune note"}<br><span style="color:#888">${r.detail.join(" | ")||"Aucune note"}</span><br>`;});
+  html+=`</p>`;
+  document.getElementById("moyenneGeneraleBox").innerHTML=html;
 }
 loadMatieres();
 </script>
