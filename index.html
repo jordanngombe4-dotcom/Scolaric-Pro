@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Complexe Scolaire VÉRITÉ - Brazzaville</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e40af">
+<link rel="apple-touch-icon" href="Logo.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vérité">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#f4f6fb;color:#222}
@@ -272,7 +279,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// --- CACHE EN LIGNE ---
 let cacheRoster = {};
 let cacheNotes = {};
 let cacheProfs = [];
@@ -282,7 +288,6 @@ let firebaseReady = false;
 function safeId(s){ return s.replace(/[\/\.#$\[\]]/g,"_"); }
 
 async function initFirebase(){
-  // Écoute en temps réel : Roster
   onSnapshot(collection(db,"roster"), (snap)=>{
     snap.forEach(d=>{ cacheRoster[d.id] = d.data().list || []; });
     firebaseReady = true;
@@ -305,7 +310,6 @@ async function initFirebase(){
 }
 initFirebase();
 
-// Exposer pour les boutons onclick
 window.show = show; window.login = login; window.logout = logout;
 window.toggleAcc = toggleAcc; window.loadMatieres = loadMatieres;
 window.addEleve = addEleve; window.saveNotes = saveNotes; window.clearAll = clearAll; window.clearRoster = clearRoster;
@@ -563,6 +567,12 @@ function voirTousBulletins(){
   document.getElementById("tousBulletinsBox").scrollIntoView({behavior:"smooth"});
 }
 loadMatieres(); updateLoginProf();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 </script>
 </body>
 </html>
