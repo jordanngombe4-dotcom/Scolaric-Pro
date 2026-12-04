@@ -53,7 +53,6 @@ th{background:#1e40af;color:white}
 .acc-arrow{font-size:18px;transition:.2s}
 .acc-head.open .acc-arrow{transform:rotate(180deg)}
 .acc-body{margin-top:12px}
-/* MESSAGES PROPRES - CENTRÉS, 2 LIGNES, PAS DE COUPURE */
 .role-badge{display:block;padding:12px 10px;border-radius:12px;text-align:center;margin-bottom:12px;line-height:1.4}
 .role-badge b{display:block;font-size:15px;letter-spacing:.3px}
 .role-badge span{display:block;font-size:12px;font-weight:normal;margin-top:2px;opacity:.9}
@@ -72,7 +71,7 @@ th{background:#1e40af;color:white}
 .btn-small{padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
 .hidden{display:none}
 .small{font-size:13px;color:#666;line-height:1.6}
-@media print{ header,.topbtn,.hero,#home,#classes,footer,.no-print{display:none!important} #espace{display:block!important} .box{box-shadow:none;border:none} .bulletin{border:none} }
+@media print{ header,.topbtn,.hero,#home,#classes,footer,.no-print{display:none!important} #espace{display:block!important} .box{box-shadow:none;border:none} .bulletin{border:none;page-break-after:always;break-after:page} .bulletin:last-child{page-break-after:auto} }
 </style>
 </head>
 <body>
@@ -202,7 +201,7 @@ th{background:#1e40af;color:white}
 <div id="acc5" class="acc-body hidden">
 <p class="small"><b>Ça verrouille TOUTE L'ÉCOLE en 1 clic.</b><br>CP1, CM2, 6ème, Terminale D... TOUT.<br><br><b>Verrouillé = Lecture seule pour le Prof.</b><br><b>Déverrouillé = Le Prof peut modifier.</b></p>
 <button class="action red" id="mainLockBtn" onclick="toggleLock()">🔒 Verrouiller TOUTE L'ÉCOLE</button>
-<p class="small" id="lockBtnDesc">Après ça, le Prof pourra voir mais ne pourra plus modifier.</p>
+<p class="small" id="lockBtnDesc">Après ça, le Prof pourra voir, sans modifier.</p>
 </div>
 </div>
 
@@ -212,6 +211,16 @@ th{background:#1e40af;color:white}
 <p class="small">Le Directeur voit toute l'école en 1 clic.</p>
 <button class="action" style="background:#1e40af" onclick="voirStatsEcole()">📊 Voir les Statistiques de toute l'école</button>
 <div id="statsEcoleBox"></div>
+</div>
+</div>
+
+<!-- 7. C : IMPRIMER TOUS LES BULLETINS EN 1 CLIC -->
+<div class="box no-print" id="boxPrintAll" style="border:2px solid #16a34a">
+<div class="acc-head" onclick="toggleAcc('acc7',this)"><h3>7. 🖨️ Imprimer TOUS les Bulletins - 1 Clic</h3><span class="acc-arrow">▼</span></div>
+<div id="acc7" class="acc-body hidden">
+<p class="small">Ça imprime <b>tous les bulletins de la classe choisie</b> en 1 fois.<br>Ex : Terminale D - Trimestre 1 = tous les élèves de Terminale D, 1 bulletin par page.<br>Tu n'as plus à cliquer élève par élève.</p>
+<button class="action green" id="btnPrintAll" onclick="voirTousBulletins()">🖨️ Voir TOUS les Bulletins de <span id="printClasseLabel"></span></button>
+<div id="tousBulletinsBox"></div>
 </div>
 </div>
 
@@ -272,6 +281,7 @@ function renderLock(){
   }
   document.getElementById("boxLock").style.display = currentRole==="directeur" ? "block" : "none";
   document.getElementById("boxStats").style.display = currentRole==="directeur" ? "block" : "none";
+  document.getElementById("boxPrintAll").style.display = "block";
   let btn=document.getElementById("mainLockBtn");
   let desc=document.getElementById("lockBtnDesc");
   if(btn){
@@ -284,6 +294,7 @@ function renderLock(){
   });
   document.getElementById("lockMsgEleve").innerText = blocked ? "🔒 Verrouillé : Lecture seule." : "";
   document.getElementById("stats").innerText = `Classe : ${getClasse()} - ${getPeriode()} - Matière : ${document.getElementById("matiere").value} - Élèves : ${getRoster().length}`;
+  let lbl=document.getElementById("printClasseLabel"); if(lbl) lbl.innerText=getClasse()+" - "+getPeriode();
 }
 function toggleLock(){
   if(currentRole!=="directeur"){alert("Seul le Directeur peut verrouiller / déverrouiller.");return;}
@@ -380,13 +391,13 @@ function loadMatieres(){
 let c=getClasse(); let sel=document.getElementById("matiere"); let list=getAllMatieres(c); sel.innerHTML=list.map(m=>`<option>${m}</option>`).join("");
 if(isPrimaire(c)){ document.getElementById("periodePrimaire").classList.remove("hidden"); document.getElementById("periodeSecondaire").classList.add("hidden"); document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+"."; }
 else { document.getElementById("periodePrimaire").classList.add("hidden"); document.getElementById("periodeSecondaire").classList.remove("hidden"); document.getElementById("aideNotes").innerText="Collège / Lycée : Mettez D1, D2, Examen."; }
-updateCoeffInfo(); document.getElementById("titreClasse").innerText = c+" - "+getPeriode(); document.getElementById("moyenneGeneraleBox").innerHTML=""; document.getElementById("bulletinBox").innerHTML=""; render(); renderLock();
+updateCoeffInfo(); document.getElementById("titreClasse").innerText = c+" - "+getPeriode(); document.getElementById("moyenneGeneraleBox").innerHTML=""; document.getElementById("bulletinBox").innerHTML=""; document.getElementById("tousBulletinsBox").innerHTML=""; render(); renderLock();
 }
 function updateCoeffInfo(){ let c=getClasse(); let coeff = COEFF[c] ? COEFF[c][document.getElementById("matiere").value] : null; let sur = getSur(c); let periode = isPrimaire(c) ? "Composition de "+getPeriode() : getPeriode(); document.getElementById("coeffInfo").innerText = `Classe ${c} - ${periode} - Notes sur ${sur} - ` + (coeff ? `Coefficient : ${coeff}` : `Pas de coefficient`); }
 document.getElementById("matiere")?.addEventListener("change",()=>{updateCoeffInfo();render();});
 document.getElementById("classe")?.addEventListener("change",loadMatieres);
-document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();renderLock();});
-document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";render();renderLock();});
+document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";document.getElementById("tousBulletinsBox").innerHTML="";render();renderLock();});
+document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("bulletinBox").innerHTML="";document.getElementById("tousBulletinsBox").innerHTML="";render();renderLock();});
 function addEleve(){ if(!canEdit()){alert("🔒 Verrouillé : Lecture seule.");return;} let n=document.getElementById("nomEleve").value.trim(); if(!n){alert("Écris le nom de l'élève");return;} let roster=getRoster(); if(roster.includes(n)){alert("Cet élève est déjà dans la classe "+getClasse());return;} roster.push(n); setRoster(roster); document.getElementById("nomEleve").value=""; alert("✅ "+n+" ajouté en "+getClasse()); render(); }
 function render(){
 let c=getClasse(); let roster=getRoster(); let notes=getNotes(); let tbody=document.getElementById("liste"); let thead=document.getElementById("theadRow"); if(!tbody) return;
@@ -412,15 +423,32 @@ function voirMoyenneGenerale(){
   rows.forEach((r,i)=>{ let app=getAppreciation(r.gen); let color = r.gen===null ? "#666" : r.gen>=10 ? "#166534" : "#991b1b"; let esc=r.nom.replace(/'/g,"\\'"); html+=`<div class="gen-card"><b class="nom">🏅 ${r.gen===null?"-":i+1} - ${r.nom}</b><div class="moy" style="color:${color}">${r.gen===null?"Aucune note":r.gen.toFixed(2)+" / "+sur} - ${app}</div><button class="btn-small" style="background:#1e40af;color:white;margin-top:8px" onclick="voirBulletin('${esc}')">📄 Voir son Bulletin</button></div>`; });
   document.getElementById("moyenneGeneraleBox").innerHTML=html;
 }
-function voirBulletin(nom){
+// === C : GENERER UN BULLETIN (utilisé pour 1 seul ou pour TOUS) ===
+function genererBulletinHTML(nom,avecBoutons){
   let c=getClasse(); let periode=getPeriode(); let sur=getSur(c); let matieres=getAllMatieres(c); let rows=calculerGenerale(c,periode);
   let idx=rows.findIndex(r=>r.nom===nom); let genObj=rows[idx]||{gen:null}; let gen=genObj.gen; let rang = gen===null ? "-" : idx+1;
   let html=`<div class="bulletin"><div class="bulletin-logo"><img src="Logo.jpg" alt="Vérité"></div><h3>COMPLEXE SCOLAIRE VÉRITÉ</h3><div class="head"><span style="color:#dc2626;font-weight:bold">EXCELLENCE - DISCIPLINE - RÉUSSITE</span><br>Brazzaville - 06 655 59 20<br><b>BULLETIN DE NOTES - Année 2026-2027</b></div><p><b>Élève :</b> ${nom}<br><b>Classe :</b> ${c}<br><b>Période :</b> ${periode}<br><b>Notes sur :</b> ${sur}</p><div class="table-wrap"><table><thead><tr>`;
   if(isPrimaire(c)){ html+=`<th>Matière</th><th>Composition</th><th>Moy.</th></tr></thead><tbody>`; matieres.forEach(m=>{ let moy=getMoyenneMatiere(c,periode,m,nom); html+=`<tr><td>${m}</td><td>${moy===null?"-":moy.toFixed(2)}</td><td><b>${moy===null?"-":moy.toFixed(2)}</b></td></tr>`; }); html+=`</tbody></table></div>`; }
   else { html+=`<th>Matière</th><th>D1</th><th>D2</th><th>Exam</th><th>Moy.</th><th>Coeff</th><th>Points</th></tr></thead><tbody>`; let totalPoints=0, totalCoeff=0; matieres.forEach(m=>{ let notes=getNotesFor(c,periode,m); let o=notes[nom]||{}; let moy=getMoyenneMatiere(c,periode,m,nom); let coeff=COEFF[c][m]||1; let pts = moy===null ? "-" : (moy*coeff).toFixed(2); if(moy!==null){totalPoints+=moy*coeff; totalCoeff+=coeff;} html+=`<tr><td>${m}</td><td>${o.d1||"-"}</td><td>${o.d2||"-"}</td><td>${o.ex||"-"}</td><td><b>${moy===null?"-":moy.toFixed(2)}</b></td><td>${coeff}</td><td>${pts}</td></tr>`; }); html+=`<tr><td><b>TOTAL</b></td><td colspan="4"></td><td><b>${totalCoeff}</b></td><td><b>${totalPoints.toFixed(2)}</b></td></tr></tbody></table></div>`; }
   let app=getAppreciation(gen); let color=gen===null?"#666":gen>=10?"#166534":"#991b1b";
-  html+=`<div style="margin-top:12px;background:#eff6ff;padding:12px;border-radius:10px"><b>Moyenne Générale : <span style="color:${color}">${gen===null?"-":gen.toFixed(2)+" / "+sur}</span></b><br><b>Rang : ${rang} / ${rows.length}</b><br><b>Appréciation : ${app}</b></div><div class="sign"><div>Le Directeur<br><br>________________</div><div>Le Professeur<br><br>________________</div><div>Parent / Tuteur<br><br>________________</div></div><div class="no-print" style="margin-top:15px;display:flex;gap:8px"><button class="btn-small" style="background:#16a34a;color:white;flex:1" onclick="window.print()">🖨️ Imprimer / PDF</button><button class="btn-small" style="background:#6b7280;color:white;flex:1" onclick="document.getElementById('bulletinBox').innerHTML=''">Fermer</button></div></div>`;
-  document.getElementById("bulletinBox").innerHTML=html; document.getElementById("bulletinBox").scrollIntoView({behavior:"smooth"});
+  html+=`<div style="margin-top:12px;background:#eff6ff;padding:12px;border-radius:10px"><b>Moyenne Générale : <span style="color:${color}">${gen===null?"-":gen.toFixed(2)+" / "+sur}</span></b><br><b>Rang : ${rang} / ${rows.length}</b><br><b>Appréciation : ${app}</b><br><span class="small">Décision : ${gen===null?"-" : gen>=10 ? "ADMIS - Félicitations" : "NON ADMIS - Travail à améliorer"}</span></div><div class="sign"><div>Le Directeur<br><br>________________</div><div>Le Professeur<br><br>________________</div><div>Parent / Tuteur<br><br>________________</div></div>`;
+  if(avecBoutons){ html+=`<div class="no-print" style="margin-top:15px;display:flex;gap:8px"><button class="btn-small" style="background:#16a34a;color:white;flex:1" onclick="window.print()">🖨️ Imprimer / PDF</button><button class="btn-small" style="background:#6b7280;color:white;flex:1" onclick="document.getElementById('bulletinBox').innerHTML=''">Fermer</button></div>`; }
+  html+=`</div>`;
+  return html;
+}
+function voirBulletin(nom){
+  document.getElementById("bulletinBox").innerHTML=genererBulletinHTML(nom,true);
+  document.getElementById("bulletinBox").scrollIntoView({behavior:"smooth"});
+}
+function voirTousBulletins(){
+  let c=getClasse(); let periode=getPeriode();
+  let rows=calculerGenerale(c,periode);
+  if(!rows.length){document.getElementById("tousBulletinsBox").innerHTML="<p class='small'>Aucun élève dans cette classe.</p>";return;}
+  if(!confirm("Imprimer TOUS les bulletins de "+c+" - "+periode+" ?\nIl y a "+rows.length+" élèves.\nÇa va faire "+rows.length+" pages, 1 bulletin par page."))return;
+  let html=`<div class="no-print" style="margin-top:12px;background:#dcfce7;padding:12px;border-radius:10px;text-align:center"><b>✅ ${rows.length} bulletins prêts - ${c} - ${periode}</b><br><span class="small">Chaque bulletin sera sur sa propre page à l'impression.</span><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-small" style="background:#16a34a;color:white;flex:1" onclick="window.print()">🖨️ Imprimer TOUS / PDF</button><button class="btn-small" style="background:#6b7280;color:white;flex:1" onclick="document.getElementById('tousBulletinsBox').innerHTML=''">Fermer</button></div></div>`;
+  rows.forEach(r=>{ html+=genererBulletinHTML(r.nom,false); });
+  document.getElementById("tousBulletinsBox").innerHTML=html;
+  document.getElementById("tousBulletinsBox").scrollIntoView({behavior:"smooth"});
 }
 loadMatieres();
 </script>
