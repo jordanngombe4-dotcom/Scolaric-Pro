@@ -422,6 +422,7 @@ function agentRepondre(q){
   if(nq.includes("moyenne de")){ let nomPart=nq.replace("moyenne de","").trim(); let found=null; ALL_CLASSES.forEach(c=>{let list=cacheRoster[safeId(c)]||[]; list.forEach(nom=>{if(normTxt(nom).includes(nomPart)&&nomPart.length>2){let periode=getPeriodeForClasse(c); let rows=calculerGeneralePourClasse(c,periode); let r=rows.find(x=>x.nom===nom); if(r) found={...r,classe:c,periode};}});}); if(!found) return `Je ne trouve pas "${q}". Vérifie le nom.`; return `📊 <b>${found.nom}</b> - ${found.classe} - ${found.periode} : <b>${found.gen===null?"Pas de notes":found.gen.toFixed(2)+" / "+getSur(found.classe)}</b>`; }
   if(nq.includes("prevenir")){ return `📣 Pour prévenir les parents : va dans Espace Directeur > Moyenne Générale > Prévenir les Parents sur WhatsApp.`; }
   return `Je peux t'aider avec :<br>• "Moyenne de Jordan"<br>• "Qui est premier en Terminale C ?"<br>• "Qui est premier dans toutes les classes ?"<br>• "Combien d élèves ?"<br>• "Statistiques de l'école"`;
+  setTimeout(()=>{ updateLoginProf(); }, 500);
 }
 </script>
 </body>
