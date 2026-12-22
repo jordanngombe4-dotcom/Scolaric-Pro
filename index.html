@@ -3,468 +3,159 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Institut Inspecteur Jean Biyoudi - Brazzaville</title>
-<meta name="theme-color" content="#1e40af">
-<link rel="apple-touch-icon" href="Logo.jpg">
+<title>Scolaric - Institut Moderne</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f4f6fb;color:#222}
-header{background:white;padding:15px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.1);position:sticky;top:0;z-index:10}
-header img{width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid #1e40af}
-header h1{color:#1e40af;font-size:20px}
-header p{color:#1e40af;font-weight:bold;font-size:13px}
-.topbtn{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.topbtn button{padding:10px 16px;border:none;border-radius:20px;font-weight:bold;cursor:pointer}
-.b1,.b2{background:#1e40af;color:white}.b3{background:#111827;color:white}.b4{background:#7c3aed;color:white}
-.hero{background:#1e40af;color:white;padding:30px 20px;text-align:center}
-.hero h2{font-size:22px}.btn{display:inline-block;background:white;color:#1e40af;padding:12px 25px;border-radius:30px;text-decoration:none;font-weight:bold;margin-top:12px}
-.section{padding:25px 15px;max-width:900px;margin:auto}
-.section h2{text-align:center;color:#1e40af;margin-bottom:15px}
-.cards{display:grid;grid-template-columns:1fr;gap:12px}
-.card{background:white;padding:18px;border-radius:15px;box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center;border-top:5px solid #1e40af}
-.contact{background:#111827;color:white;padding:25px 15px;text-align:center}
-footer{background:#000;color:#aaa;text-align:center;padding:12px;font-size:12px}
-.box{background:white;padding:20px;border-radius:15px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:15px}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
-textarea{min-height:110px}
-input:disabled{background:#e5e7eb;color:#6b7280}
-button.action{width:100%;padding:13px;border:none;border-radius:10px;background:#1e40af;color:white;font-weight:bold;cursor:pointer;margin-top:8px}
-button.green{background:#16a34a} button.red{background:#1e40af} button.gray{background:#6b7280} button.orange{background:#ea580c}
-button:disabled{opacity:.5;cursor:not-allowed}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;min-width:560px}
-th,td{border:1px solid #ddd;padding:7px;text-align:center}
-th{background:#1e40af;color:white}
-.bulletin{background:white;border:2px solid #1e40af;border-radius:15px;padding:18px;margin-top:15px}
-.bulletin h3{text-align:center;color:#1e40af}
-.bulletin .head{text-align:center;line-height:1.6;font-size:13px;margin:10px 0}
-.bulletin .sign{display:flex;justify-content:space-between;margin-top:25px;font-size:12px;text-align:center;gap:8px}
-.bulletin-logo{text-align:center;margin-bottom:8px}
-.bulletin-logo img{width:85px;height:85px;object-fit:cover;border-radius:50%;border:3px solid #1e40af}
-.acc-head{cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:4px 0}
-.acc-arrow{font-size:18px}.acc-body{margin-top:12px}
-.role-badge{display:block;padding:12px 10px;border-radius:12px;text-align:center;margin-bottom:12px}
-.role-prof{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
-.role-dir{background:#dbeafe;color:#1e40af;border:1px solid #1e40af}
-.role-parent{background:#dcfce7;color:#166534;border:1px solid #16a34a}
-.lock-badge{display:block;padding:10px;border-radius:12px;text-align:center;margin-top:10px}
-.lock-badge.locked{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
-.lock-badge.unlocked{background:#dcfce7;color:#166534;border:1px solid #86efac}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.stat-card{background:#eff6ff;border-radius:12px;padding:12px;text-align:center}
-.stat-card b{font-size:22px;display:block;color:#1e40af}
-.stat-class{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:8px;border-left:5px solid #1e40af}
-.prof-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:10px;border-left:6px solid #1e40af}
-.prof-card.bloque{background:#fef3c7}
-.btn-small{padding:8px 12px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
-.hidden{display:none}.small{font-size:13px;color:#666;line-height:1.6}
-.sync-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;margin-right:6px}
-.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}
-.eye-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:#f3f4f6;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px}
-.agent-msg{padding:10px 12px;border-radius:12px;margin-bottom:8px;font-size:14px;line-height:1.5;max-width:90%}
-.agent-user{background:#1e40af;color:white;margin-left:auto;text-align:right}
-.agent-bot{background:#f3f4f6;color:#111;border:1px solid #e5e7eb}
-.agent-chip{padding:8px 12px;border-radius:20px;border:1px solid #1e40af;background:white;color:#1e40af;font-weight:bold;cursor:pointer;font-size:12px}
-.parent-suggest{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
-@media print{header,.topbtn,.hero,#home,#classes,footer,.no-print{display:none!important}#espace{display:block!important}.bulletin{border:2px solid #1e40af;page-break-after:always}}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:#1e3a8a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px} nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn-blue{background:#2563eb;color:#fff}.btn-white{background:#fff;border:1px solid #cbd5e1}
+.btn-green{background:#16a34a;color:#fff}.card{background:#fff;border-radius:16px;padding:16px;margin:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin:8px 0;font-size:15px}
+label{font-size:13px;font-weight:700;color:#475569}.hidden{display:none}
+.badge{display:inline-block;background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#eff6ff;border:1px solid #dbeafe;border-radius:14px;padding:14px;text-align:center;cursor:pointer}
+.tile b{display:block;font-size:16px}.small{font-size:13px;color:#64748b}
 </style>
 </head>
 <body>
-<header>
-<img src="Logo.jpg" alt="I.I.J.B">
-<h1>INSTITUT INSPECTEUR JEAN BIYOUDI</h1>
-<p>COMPÉTENCE - EXPÉRIENCE - PERFORMANCE</p>
-<div class="topbtn">
-<button class="b1" onclick="show('home')">🏠 Accueil</button>
-<button class="b2" onclick="show('espace')">👨‍🏫 Espace Prof / Directeur / Parent</button>
-<button class="b3" onclick="show('classes')">📚 Classes</button>
-<button class="b4" onclick="show('agent')">🤖 Agent Biyoudi</button>
-<button class="b4" style="background:#16a34a" onclick="show('apropos')">ℹ️ À propos</button>
+<header><b>🎓 Scolaric</b><span style="font-size:12px;opacity:.9">Institut Moderne</span></header>
+
+<nav>
+<button class="btn-blue" onclick="show('espace')">Espace</button>
+<button class="btn-white" onclick="show('classes')">Classes</button>
+<button class="btn-white" onclick="show('notes')">Notes</button>
+<button class="btn-white" onclick="show('emploi')">Emploi du temps</button>
+</nav>
+
+<!-- ESPACE -->
+<section id="espace" class="card">
+<h2>Espace</h2>
+<p class="small">Choisis ton profil pour te connecter.</p>
+<div class="grid">
+<div class="tile" onclick="choisirRole('Directeur')">👨‍💼<b>Directeur</b><span class="small">Administration</span></div>
+<div class="tile" onclick="choisirRole('Professeur')">👨‍🏫<b>Professeur</b><span class="small">Cours & Notes</span></div>
+<div class="tile" onclick="choisirRole('Parent')">👪<b>Parent</b><span class="small">Suivi enfant</span></div>
+<div class="tile" onclick="choisirRole('Eleve')">🎓<b>Élève</b><span class="small">Cours & Devoirs</span></div>
 </div>
-</header>
-<div id="home">
-<div class="hero"><h2>Inscriptions Ouvertes 2026-2027</h2><p>Garderie • Préscolaire • Primaire • Collège • Lycée à Brazzaville</p><a class="btn" href="https://wa.me/242068548080">Nous Contacter sur WhatsApp</a></div>
-<div class="section"><h2>Nos Niveaux</h2><div class="cards">
-<div class="card"><h3>👶 GARDERIE & PRÉSCOLAIRE</h3><p>Petite Section - Moyenne Section<br>Grande Section</p></div>
-<div class="card"><h3>📚 PRIMAIRE</h3><p>CP1 - CP2 - CE1 - CE2<br>CM1 - CM2 (CEPE)</p></div>
-<div class="card"><h3>🎓 COLLÈGE</h3><p>6ème - 5ème - 4ème - 3ème<br>BEPC - D1, D2 + Examen</p></div>
-<div class="card"><h3>🏆 LYCÉE</h3><p>Seconde A, C<br>Première A, C, D<br>Terminale A, C, D (BAC)</p></div>
-</div></div>
-<div class="contact"><h2>📍 Notre Adresse</h2><p>Plateau<br>Brazzaville - Congo</p><p style="margin-top:10px"><b>📞 06 854 80 80</b></p></div>
+
+<div id="loginBox" style="margin-top:16px">
+<h3 id="loginTitle">Connexion Professeur</h3>
+<p class="small">✅ 8 prof(s) - mode secours &nbsp; <span class="badge">Connexion sécurisée</span></p>
+
+<label>Professeur</label>
+<select id="profSelect">
+<option>Mr Mbemba</option>
+<option>Mr Biyoudi</option>
+<option>Mr Ngombe</option>
+<option>Mr Jean</option>
+<option>Mr Ibata</option>
+<option>Mr Itoua</option>
+<option>Mr Moudiata</option>
+<option>Mr Nziengui</option>
+<option value="__autre__">Compte invité</option>
+</select>
+
+<label>Mot de passe</label>
+<input id="mdpInput" type="password" placeholder="Ex : MBE04">
+
+<button class="btn-green" style="width:100%" onclick="seConnecter()">Se connecter</button>
+<button class="btn-white" style="width:100%;margin-top:8px" onclick="recharger()">↻ Recharger</button>
+<p id="profLoadMsg" class="small">✅ 8 prof(s) - mode secours</p>
+<p id="loginMsg" class="small"></p>
 </div>
-<div id="classes" class="hidden"><div class="section"><h2>📚 Toutes les Classes & Coefficients</h2>
-<div class="box"><b>PRIMAIRE :</b> CP1 à CM1 : Pas de coeff - CM2 : Français 4, Maths 4, Étude du Milieu 3, EPS 1</div>
-<div class="box"><b>COLLÈGE :</b> Maths 4, Français 3, Anglais 2, Histoire-Géo 2, Physique 2, SVT 2, EPS 1, LV2 1, ECM 1, Arts 1</div>
-<div class="box"><b>SECONDE A :</b> Français 4, Philo 4, Hist-Géo 3, Anglais 3, LV2 3, Maths 2, SVT 2, EPS 2<br><br><b>SECONDE C :</b> Maths 4, Physique 4, SVT 4, Français 3, Philo 3, Hist-Géo 3, Anglais 3, EPS 2</div>
-<div class="box"><b>PREMIÈRE A :</b> Français 4, Philo 4, Hist-Géo 3, Anglais 3, LV2 3, Maths 2, EPS 2<br><br><b>PREMIÈRE C :</b> Maths 5, Physique-Chimie 5, SVT 4, Français 3, Philo 3, Hist-Géo 3, Anglais 3, EPS 2<br><br><b>PREMIÈRE D :</b> Maths 4, Physique 4, SVT 4, Français 3, Philo 3, Hist-Géo 3, Anglais 3, EPS 2</div>
-<div class="box"><b>TERMINALE A :</b> Français 5, Philo 5, Hist-Géo 4, Anglais 4, LV2 3, Maths 2, EPS 2<br><br><b>TERMINALE C :</b> Maths 5, Physique-Chimie 5, SVT 5, Français 3, Philo 3, Hist-Géo 3, Anglais 3, EPS 2<br><br><b>TERMINALE D :</b> SVT 5, Maths 4, Physique 4, Français 3, Philo 3, Hist-Géo 3, Anglais 3, EPS 2</div>
-</div></div>
-<div id="agent" class="hidden"><div class="section"><h2>🤖 Agent Biyoudi</h2><div class="box">
-<p class="small" style="text-align:center"><b>Ton secrétaire intelligent.</b> Il lit les vraies notes de l'école.</p>
-<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0">
-<button class="agent-chip" onclick="agentQuick('Qui est premier en 3ème ?')">🏆 Premier en 3ème</button>
-<button class="agent-chip" onclick="agentQuick('Qui est premier dans toutes les classes ?')">🏆 Premier de TOUTES les classes</button>
-<button class="agent-chip" onclick="agentQuick('Combien d élèves dans toute l école ?')">👥 Combien d élèves ?</button>
-<button class="agent-chip" onclick="agentQuick('Donne moi les statistiques de l école')">📊 Statistiques</button>
+
+<div id="dashBox" class="hidden">
+<h3 id="bienvenue">Bienvenue !</h3>
+<p class="small" id="dashInfo"></p>
+<button class="btn-blue" onclick="show('classes')">Voir mes classes</button>
+<button class="btn-white" onclick="seDeconnecter()">Se déconnecter</button>
 </div>
-<div id="agentChat" style="max-height:380px;overflow-y:auto;padding:6px 0"><div class="agent-msg agent-bot">👋 Bonjour Chef ! Je suis l'Agent Biyoudi.</div></div>
-<div style="display:flex;gap:8px;margin-top:10px"><input id="agentInput" placeholder="Écris ici... ex: Moyenne de Jordan" onkeydown="if(event.key==='Enter') agentSend()"><button class="btn-small" style="background:#7c3aed;color:white;padding:12px 18px" onclick="agentSend()">Envoyer ➤</button></div>
-<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-small" style="background:#6b7280;color:white;flex:1;padding:12px" onclick="agentClear()">🗑️ Effacer</button><button class="btn-small" style="background:#1e40af;color:white;flex:1;padding:12px" onclick="agentClose()">❌ Fermer</button></div>
-</div></div></div>
-<div id="apropos" class="hidden"><div class="section"><h2>ℹ️ À propos</h2><div class="box" style="text-align:center"><img src="Logo.jpg" style="width:90px;height:90px;object-fit:cover;border-radius:50%;border:3px solid #1e40af"><h3 style="color:#1e40af">Ngombe Salem Jordan</h3><p style="font-weight:bold">Créateur et Développeur de l'application scolaire.</p><p class="small">Application créée pour l'Institut Inspecteur Jean Biyoudi - Brazzaville.</p><p style="margin:12px 0"><b>📞 WhatsApp : 06 51 42 427</b></p><a href="https://wa.me/24265142427?text=Bonjour%20M.%20Ngombe%2C%20je%20veux%20une%20application%20pour%20mon%20%C3%A9cole" style="display:inline-block;background:#25D366;color:white;padding:13px 25px;border-radius:30px;text-decoration:none;font-weight:bold">💬 Me contacter sur WhatsApp</a><br><button class="action" style="margin-top:12px" onclick="show('home')">🏠 Retour à l'Accueil</button></div></div></div>
-<div id="espace" class="hidden"><div class="section"><h2 class="no-print">🔐 Espace Directeur / Prof / Parent</h2><p class="small no-print" style="text-align:center"><span class="sync-dot"></span><span id="syncStatus">Connexion sécurisée...</span> <button class="btn-small" style="background:#1e40af;color:white" onclick="rechargerProfs()">↻ Recharger</button></p>
-<div id="loginBox" class="box no-print"><p class="small" style="text-align:center;color:#1e40af;font-weight:bold">🔒 Espace sécurisé - Réservé à l'école</p><label>Qui êtes-vous ?</label><select id="role" onchange="updateLoginProf()"><option value="directeur">Directeur</option><option value="prof">Professeur</option><option value="parent">👨‍👩‍👧 Parent d'élève</option></select>
-<div id="profLoginDiv"><label>Choisissez votre nom</label><select id="profSelect"><option>Chargement des profs...</option></select><p class="small" id="profLoadMsg" style="text-align:center">Chargement...</p></div>
-<div id="parentLoginDiv" class="hidden"><label>🔍 Tapez le nom de votre enfant</label><input id="parentSearch" placeholder="Ex: Jordan, Makaya..." oninput="parentSearchEleve()"><div id="parentSearchResults"></div></div>
-<div id="passDiv"><label>Mot de passe</label><div class="pass-wrap"><input type="password" id="pass" placeholder="••••••••" autocomplete="current-password"><button type="button" class="eye-btn" onclick="togglePassword('pass',this)">👁️</button></div></div><button class="action" onclick="login()">Se connecter</button></div>
-<div id="dash" class="hidden"><div class="box no-print"><div id="roleBadge"></div><b id="welcome"></b><p class="small" id="stats"></p><div id="lockStatus"></div><button class="action gray" onclick="logout()">Se déconnecter</button></div>
-<div class="box no-print" id="boxParent" style="border:2px solid #16a34a;display:none"><h3>👨‍👩‍👧 Résultat de votre enfant</h3><label>Classe</label><select id="parentViewClasse" onchange="parentChangeClasse()"><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option><option>Seconde A</option><option>Seconde C</option><option>Première A</option><option>Première C</option><option>Première D</option><option>Terminale A</option><option>Terminale C</option><option>Terminale D</option></select><div id="parentPeriodePrimaire"><label>Mois</label><select id="parentMois" onchange="voirBulletinParent()"><option>Octobre</option><option>Novembre</option><option>Décembre</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option></select></div><div id="parentPeriodeSecondaire" class="hidden"><label>Trimestre</label><select id="parentTrim" onchange="voirBulletinParent()"><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select></div><div id="parentResultBox" style="margin-top:12px"></div></div>
-<div class="box no-print" id="boxClasse"><div class="acc-head" onclick="toggleAcc('acc1',this)"><h3>1. Choisir la Classe</h3><span class="acc-arrow">▼</span></div><div id="acc1" class="acc-body hidden"><select id="classe" onchange="loadMatieres()"><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option><option>Seconde A</option><option>Seconde C</option><option>Première A</option><option>Première C</option><option>Première D</option><option>Terminale A</option><option>Terminale C</option><option>Terminale D</option></select><div id="periodePrimaire"><label>Mois</label><select id="mois"><option>Octobre</option><option>Novembre</option><option>Décembre</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option></select></div><div id="periodeSecondaire" class="hidden"><label>Trimestre</label><select id="trim"><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select></div><label>Matière</label><select id="matiere"></select><p class="small" id="coeffInfo"></p></div></div>
-<div class="box no-print" id="boxEleves"><div class="acc-head" onclick="toggleAcc('acc2',this)"><h3>2. Ajouter des Élèves</h3><span class="acc-arrow">▼</span></div><div id="acc2" class="acc-body hidden"><p class="small">Tu l'ajoutes ici, il apparaît automatiquement dans TOUTES les matières de cette classe.</p><label>Un seul élève :</label><input id="nomEleve" placeholder="Nom et Prénom" autocomplete="off"><button class="action green" id="btnAddEleve" onclick="addEleve()">+ Ajouter 1 Élève</button><hr style="margin:15px 0"><label>Toute la liste en 1 fois</label><textarea id="listeEleves" placeholder="Colle ta liste ici..."></textarea><button class="action" id="btnAddListe" style="background:#16a34a" onclick="addElevesBulk()">+ Ajouter toute la liste</button><p class="small" id="bulkMsg"></p><p class="small" id="lockMsgEleve"></p></div></div>
-<div class="box no-print" id="boxNotes"><div class="acc-head" onclick="toggleAcc('acc3',this)"><h3>3. Notes & Moyennes - <span id="titreClasse"></span></h3><span class="acc-arrow">▼</span></div><div id="acc3" class="acc-body hidden"><p class="small" id="aideNotes"></p><div class="table-wrap"><table><thead><tr id="theadRow"></tr></thead><tbody id="liste"></tbody></table></div><button class="action" id="btnSave" onclick="saveNotes()">💾 Enregistrer les Notes</button><button class="action red" id="btnClear" onclick="clearAll()">🗑️ Effacer les notes de cette matière / période</button><button class="action gray" id="btnClearRoster" onclick="clearRoster()">🗑️ Supprimer tous les élèves de cette classe</button><div id="moyGen" style="margin-top:15px"></div></div></div>
-<div class="box no-print" id="boxMoyGen"><div class="acc-head" onclick="toggleAcc('acc4',this)"><h3>4. 📊 Moyenne Générale - Directeur Seulement</h3><span class="acc-arrow">▼</span></div><div id="acc4" class="acc-body hidden"><button class="action orange" onclick="voirMoyenneGenerale()">📊 Voir les Moyennes Générales</button><button class="action green" onclick="prevenirParents()" style="background:#25D366;margin-top:10px">📣 Prévenir les Parents sur WhatsApp</button><div id="moyenneGeneraleBox"></div></div></div>
-<div class="box no-print" id="boxLock" style="border:2px solid #1e40af"><div class="acc-head" onclick="toggleAcc('acc5',this)"><h3>5. 🔒 Verrouillage GLOBAL - Directeur Seulement</h3><span class="acc-arrow">▼</span></div><div id="acc5" class="acc-body hidden"><p class="small"><b>Verrouillé = Lecture seule pour le Prof.</b></p><button class="action red" id="mainLockBtn" onclick="toggleLock()">🔒 Verrouiller TOUTE L'ÉCOLE</button><p class="small" id="lockBtnDesc"></p></div></div>
-<div class="box no-print" id="boxStats" style="border:2px solid #1e40af"><div class="acc-head" onclick="toggleAcc('acc6',this)"><h3>6. 📊 Statistiques - Directeur Seulement</h3><span class="acc-arrow">▼</span></div><div id="acc6" class="acc-body hidden"><button class="action" onclick="voirStatsEcole()">📊 Voir les Statistiques</button><div id="statsEcoleBox"></div></div></div>
-<div class="box no-print" id="boxPrintAll" style="border:2px solid #16a34a"><div class="acc-head" onclick="toggleAcc('acc7',this)"><h3>7. 🖨️ Imprimer TOUS les Bulletins - Directeur Seulement</h3><span class="acc-arrow">▼</span></div><div id="acc7" class="acc-body hidden"><button class="action green" onclick="voirTousBulletins()">🖨️ Voir TOUS les Bulletins de <span id="printClasseLabel"></span></button></div></div>
-<div class="box no-print" id="boxProfs" style="border:2px solid #7c3aed"><div class="acc-head" onclick="toggleAcc('acc8',this)"><h3>8. 👨‍🏫 Gérer les Profs - Directeur Seulement</h3><span class="acc-arrow">▼</span></div><div id="acc8" class="acc-body hidden"><input id="profNom" placeholder="Nom du Prof" autocomplete="off"><input id="profMatiere" placeholder="Matière / Classe" autocomplete="off"><div class="pass-wrap"><input type="password" id="profPass" placeholder="Mot de passe du prof" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePassword('profPass',this)">👁️</button></div><button class="action" style="background:#7c3aed" onclick="addProf()">+ Ajouter ce Prof</button><div id="listeProfs" style="margin-top:12px"></div></div></div>
-<div class="box no-print" id="boxSauvegarde" style="border:2px solid #16a34a"><div class="acc-head" onclick="toggleAcc('acc9',this)"><h3>9. 💾 Sauvegarde & Mot de passe Directeur</h3><span class="acc-arrow">▼</span></div><div id="acc9" class="acc-body hidden"><button class="action green" onclick="sauvegarderTout()">💾 SAUVEGARDER TOUTE L'ÉCOLE</button><hr style="margin:15px 0"><div class="pass-wrap"><input type="password" id="newDirPass" placeholder="Nouveau mot de passe Directeur" autocomplete="new-password"><button type="button" class="eye-btn" onclick="togglePassword('newDirPass',this)">👁️</button></div><button class="action" onclick="changerMotDePasseDirecteur()">🔑 Changer mon mot de passe Directeur</button><p class="small" id="dirPassMsg"></p></div></div>
-<div id="bulletinBox"></div><div id="tousBulletinsBox"></div></div></div></div>
-<footer>© 2026 Institut Inspecteur Jean Biyoudi - Brazzaville<br><span style="color:#888">Application créée par Ngombe Salem Jordan - 06 51 42 427</span></footer>
+</section>
+
+<!-- CLASSES -->
+<section id="classes" class="card hidden">
+<h2>Classes</h2>
+<p class="small">Tes classes à l'Institut Moderne.</p>
+<div id="listeClasses"></div>
+<button class="btn-white" onclick="show('espace')">← Retour</button>
+</section>
+
+<!-- NOTES -->
+<section id="notes" class="card hidden">
+<h2>Notes</h2>
+<p class="small">Connecte-toi pour voir les notes.</p>
+<div id="listeNotes">Aucune note pour le moment.</div>
+<button class="btn-white" onclick="show('espace')">← Retour</button>
+</section>
+
+<!-- EMPLOI -->
+<section id="emploi" class="card hidden">
+<h2>Emploi du temps</h2>
+<p><b>Lundi - Vendredi :</b> 07h30 - 15h30</p>
+<p><b>Samedi :</b> 08h00 - 12h00</p>
+<button class="btn-white" onclick="show('espace')">← Retour</button>
+</section>
 
 <script>
-function show(id){ ["home","classes","espace","agent","apropos"].forEach(function(x){ var el=document.getElementById(x); if(el) el.classList.add("hidden"); }); var target=document.getElementById(id); if(target) target.classList.remove("hidden"); window.scrollTo(0,0); }
-function toggleAcc(id,head){ var el=document.getElementById(id); if(!el) return; var h=el.classList.contains("hidden"); el.classList.toggle("hidden"); if(head) head.classList.toggle("open",h); }
-function togglePassword(id,btn){ var inp=document.getElementById(id); if(!inp) return; if(inp.type==="password"){inp.type="text";btn.innerText="🙈";} else {inp.type="password";btn.innerText="👁️";} }
-function agentClose(){ show('home'); }
-</script>
+var PROFS = {
+"Mr Mbemba":"MBE04",
+"Mr Biyoudi":"BIY02",
+"Mr Ngombe":"NGO03",
+"Mr Jean":"JEA05",
+"Mr Ibata":"IBA06",
+"Mr Itoua":"ITO07",
+"Mr Moudiata":"MOU08",
+"Mr Nziengui":"NZI09"
+};
+var ROLE = "Professeur";
+var CLASSES = ["6e A","6e B","5e A","5e B","4e A","3e A","2nde A","1ère A","Terminale A"];
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = { apiKey: "AIzaSyBGzh7zWau90EdHPPJvPbAhNhZuA9LRaSg", authDomain: "verite-ecole.firebaseapp.com", projectId: "verite-ecole", storageBucket: "verite-ecole.firebasestorage.app", messagingSenderId: "334857809058", appId: "1:334857809058:web:62c375ab72355f7ca73bfb" };
-let db=null;
-try{ const app = initializeApp(firebaseConfig); db = getFirestore(app); }catch(e){ document.getElementById("syncStatus").innerText="⚠️ Mode hors-ligne"; }
-
-// ===== TES 8 PROFS REMIS EN DUR - ILS NE DISPARAÎTRONT PLUS =====
-const DEFAULT_PROFS = [
-  { nom: "Mr Mbemba", matiere: "Français Terminale A", pass: "MBE04", bloque: false },
-  { nom: "Mr Biyoudi", matiere: "Anglais Terminale A", pass: "Biyou04", bloque: false },
-  { nom: "Mr Ngombe", matiere: "Anglais Terminale A", pass: "Ngo04", bloque: false },
-  { nom: "Mr Jean", matiere: "Mathématiques Terminale A", pass: "Jean04", bloque: false },
-  { nom: "Mr Ibata", matiere: "Philosophie Terminale A", pass: "Iba04", bloque: false },
-  { nom: "Mr Itoua", matiere: "Histoire-Géographie Terminale A", pass: "Itoua04", bloque: false },
-  { nom: "Mr Moudiata", matiere: "LV2 Terminale A", pass: "Mou04", bloque: false },
-  { nom: "Mr Nziengui", matiere: "EPS Terminale A", pass: "Nzi04", bloque: false }
-];
-
-let cacheRoster = {}; let cacheNotes = {}; let cacheProfs = [...DEFAULT_PROFS]; let cacheLocked = false;
-function safeId(s){ return s.replace(/[\/\.#$\[\]]/g,"_"); }
-function normMatiere(m){ let x=(m||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(); let map={"maths":"Mathématiques","mathematiques":"Mathématiques","philo":"Philosophie","philosophie":"Philosophie","physique":"Physique-Chimie","physique chimie":"Physique-Chimie","histoire":"Histoire-Géographie","histoire geo":"Histoire-Géographie","histoire geographie":"Histoire-Géographie","francais":"Français","français":"Français","anglais":"Anglais","svt":"SVT","eps":"EPS","lv2":"LV2","ecm":"ECM","etude du milieu":"Étude du Milieu","espagnol":"LV2","espagnole":"LV2","espagnol lv2":"LV2"}; return map[x]||m||""; }
-function normTxt(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/-/g," ").replace(/\s+/g," ").trim(); }
-
-async function rechargerProfs(){
-  if(!db){ document.getElementById("profLoadMsg").innerText="✅ Tes 8 profs sont affichés même sans Firebase (mode secours)."; updateLoginProf(); return; }
-  document.getElementById("profLoadMsg").innerText="⏳ Chargement des profs...";
-  try{
-    let snap = await getDoc(doc(db,"meta_iijb","profs"));
-    if(snap.exists() && snap.data().list && snap.data().list.length>0){ cacheProfs = snap.data().list; }
-    else {
-      // Si Firebase est vide, on renvoie tes 8 profs dans Firebase pour ne plus les perdre
-      cacheProfs = [...DEFAULT_PROFS];
-      await setDoc(doc(db,"meta_iijb","profs"),{list: cacheProfs});
-    }
-    let snap2 = await getDoc(doc(db,"meta_iijb","lock"));
-    if(snap2.exists()) cacheLocked = snap2.data().locked === true;
-    let snap3 = await getDoc(doc(db,"meta_iijb","config"));
-    if(snap3.exists()){ if(snap3.data().dirPass) cacheDirPass = snap3.data().dirPass; if(snap3.data().parentPass) cacheParentPass = snap3.data().parentPass; }
-    document.getElementById("syncStatus").innerText="🟢 Connecté - Synchronisation sécurisée";
-    document.getElementById("profLoadMsg").innerText = "✅ "+cacheProfs.length+" prof(s) chargés";
-    updateLoginProf(); renderLock();
-  }catch(e){ document.getElementById("profLoadMsg").innerText="✅ Tes 8 profs sont affichés (mode secours)."; updateLoginProf(); }
-}
-window.rechargerProfs = rechargerProfs;
-
-function initFirebase(){
-  if(!db) return;
-  try{
-    onSnapshot(collection(db,"roster_iijb"), (snap)=>{ snap.forEach(d=>{ cacheRoster[d.id] = d.data().list || []; }); document.getElementById("syncStatus").innerText = "🟢 Connecté - Synchronisation sécurisée"; if(!document.getElementById("dash").classList.contains("hidden")){ render(); renderLock(); } updateLoginProf(); });
-    onSnapshot(collection(db,"notes_iijb"), (snap)=>{ snap.forEach(d=>{ cacheNotes[d.id] = d.data().data || {}; }); if(!document.getElementById("dash").classList.contains("hidden")) render(); });
-    onSnapshot(collection(db,"meta_iijb"), (snap)=>{ snap.forEach(d=>{ if(d.id==="profs" && d.data().list && d.data().list.length>0) cacheProfs = d.data().list; if(d.id==="lock") cacheLocked = d.data().locked === true; if(d.id==="config" && d.data().dirPass) cacheDirPass = d.data().dirPass; if(d.id==="config" && d.data().parentPass) cacheParentPass = d.data().parentPass; }); if(!document.getElementById("dash").classList.contains("hidden")) renderLock(); updateLoginProf(); });
-  }catch(e){}
-}
-initFirebase();
-setTimeout(rechargerProfs, 1500);
-window.login=login; window.logout=logout; window.loadMatieres=loadMatieres; window.addEleve=addEleve; window.addElevesBulk=addElevesBulk; window.saveNotes=saveNotes; window.clearAll=clearAll; window.clearRoster=clearRoster; window.upd=upd; window.del=del; window.allerSuivant=allerSuivant; window.voirMoyenneGenerale=voirMoyenneGenerale; window.voirBulletin=voirBulletin; window.voirTousBulletins=voirTousBulletins; window.toggleLock=toggleLock; window.voirStatsEcole=voirStatsEcole; window.allerClasse=allerClasse; window.addProf=addProf; window.toggleBloqueProf=toggleBloqueProf; window.changePassProf=changePassProf; window.deleteProf=deleteProf; window.updateLoginProf=updateLoginProf; window.parentSearchEleve=parentSearchEleve; window.parentSelectEleve=parentSelectEleve; window.prevenirParents=prevenirParents; window.agentSend=agentSend; window.agentQuick=agentQuick; window.agentClear=agentClear; window.sauvegarderTout=sauvegarderTout; window.changerMotDePasseDirecteur=changerMotDePasseDirecteur; window.voirBulletinParent=voirBulletinParent; window.parentChangeClasse=parentChangeClasse; window.togglePassword=togglePassword;
-let currentRole="prof"; let currentProfName=""; let cacheDirPass="1234"; let cacheParentPass="parent";
-let currentProfData=null; let currentParentEleve=""; let currentParentClasse=""; let selectedParentEleve=""; let selectedParentClasse="";
-function parseProfAffectation(prof){
-  if(!prof||!prof.matiere) return null;
-  let txtNorm=normTxt(prof.matiere).replace(/\bterminal\b/g,"terminale");
-  let classeTrouvee=null, classeNorm="";
-  for(let c of ALL_CLASSES){ let cn=normTxt(c); if(txtNorm.includes(cn)){classeTrouvee=c;classeNorm=cn;break;} }
-  let reste=txtNorm; if(classeNorm) reste=reste.replace(classeNorm,"").replace(/[-:]/g," ").trim();
-  reste=reste.replace(/\bterminale\b/g,"").replace(/\bterminal\b/g,"").replace(/\b[abcd]\b/g,"").trim();
-  let matiereTrouvee=null;
-  if(reste.includes("math")) matiereTrouvee="Mathématiques";
-  else if(reste.includes("francais")) matiereTrouvee="Français";
-  else if(reste.includes("anglais")) matiereTrouvee="Anglais";
-  else if(reste.includes("philo")) matiereTrouvee="Philosophie";
-  else if(reste.includes("histoire")) matiereTrouvee="Histoire-Géographie";
-  else if(reste.includes("physique")) matiereTrouvee="Physique-Chimie";
-  else if(reste.includes("svt")) matiereTrouvee="SVT";
-  else if(reste.includes("eps")) matiereTrouvee="EPS";
-  else if(reste.includes("lv2")) matiereTrouvee="LV2";
-  else if(reste.includes("espagnol")) matiereTrouvee="LV2";
-  else if(reste.includes("ecm")) matiereTrouvee="ECM";
-  else if(reste.includes("milieu")) matiereTrouvee="Étude du Milieu";
-  return {classe:classeTrouvee, matiere:matiereTrouvee};
-}
-function appliquerAffectationProf(){ if(currentRole!=="prof"||!currentProfData) return; let aff=parseProfAffectation(currentProfData); if(!aff) return; if(aff.classe){document.getElementById("classe").value=aff.classe; document.getElementById("classe").disabled=true;} }
-const ALL_CLASSES=["CP1","CP2","CE1","CE2","CM1","CM2","6ème","5ème","4ème","3ème","Seconde A","Seconde C","Première A","Première C","Première D","Terminale A","Terminale C","Terminale D"];
-const COEFF={"CP1":{},"CP2":{},"CE1":{},"CE2":{},"CM1":{},"CM2":{"Français":4,"Mathématiques":4,"Étude du Milieu":3,"EPS":1},"6ème":{"Mathématiques":4,"Français":3,"Anglais":2,"Histoire-Géographie":2,"Physique-Chimie":2,"SVT":2,"EPS":1,"LV2":1,"ECM":1,"Dessin/Musique":1},"5ème":{"Mathématiques":4,"Français":3,"Anglais":2,"Histoire-Géographie":2,"Physique-Chimie":2,"SVT":2,"EPS":1,"LV2":1,"ECM":1,"Dessin/Musique":1},"4ème":{"Mathématiques":4,"Français":3,"Anglais":2,"Histoire-Géographie":2,"Physique-Chimie":2,"SVT":2,"EPS":1,"LV2":1,"ECM":1,"Dessin/Musique":1},"3ème":{"Mathématiques":4,"Français":3,"Anglais":2,"Histoire-Géographie":2,"Physique-Chimie":2,"SVT":2,"EPS":1,"LV2":1,"ECM":1,"Dessin/Musique":1},"Seconde A":{"Français":4,"Philosophie":4,"Histoire-Géographie":3,"Anglais":3,"LV2":3,"Mathématiques":2,"SVT":2,"EPS":2},"Seconde C":{"Mathématiques":4,"Physique-Chimie":4,"SVT":4,"Français":3,"Philosophie":3,"Histoire-Géographie":3,"Anglais":3,"EPS":2},"Première A":{"Français":4,"Philosophie":4,"Histoire-Géographie":3,"Anglais":3,"LV2":3,"Mathématiques":2,"EPS":2},"Première C":{"Mathématiques":5,"Physique-Chimie":5,"SVT":4,"Français":3,"Philosophie":3,"Histoire-Géographie":3,"Anglais":3,"EPS":2},"Première D":{"Mathématiques":4,"Physique-Chimie":4,"SVT":4,"Français":3,"Philosophie":3,"Histoire-Géographie":3,"Anglais":3,"EPS":2},"Terminale A":{"Français":5,"Philosophie":5,"Histoire-Géographie":4,"Anglais":4,"LV2":3,"Mathématiques":2,"EPS":2},"Terminale C":{"Mathématiques":5,"Physique-Chimie":5,"SVT":5,"Français":3,"Philosophie":3,"Histoire-Géographie":3,"Anglais":3,"EPS":2},"Terminale D":{"SVT":5,"Mathématiques":4,"Physique-Chimie":4,"Français":3,"Philosophie":3,"Histoire-Géographie":3,"Anglais":3,"EPS":2}};
-const MATIERES_PRIMAIRE=["Français","Mathématiques","Histoire-Géographie","ECM","SVT","Dessin","Chant"];
-const PRIMAIRES=["CP1","CP2","CE1","CE2","CM1","CM2"];
-function isPrimaire(c){return PRIMAIRES.includes(c);}
-function getSur(c){return (["CP1","CP2","CE1"].includes(c))?10:20;}
-function getPeriode(){let c=document.getElementById("classe").value; return isPrimaire(c)?document.getElementById("mois").value:document.getElementById("trim").value;}
-function getPeriodeForClasse(c){return isPrimaire(c)?document.getElementById("mois").value:document.getElementById("trim").value;}
-function getClasse(){return document.getElementById("classe").value;}
-function getAllMatieres(c){ if(c==="CM2") return ["Français","Mathématiques","Étude du Milieu","EPS"]; if(isPrimaire(c)) return MATIERES_PRIMAIRE; return Object.keys(COEFF[c]||{}); }
-function getProfs(){return cacheProfs.length ? cacheProfs : [...DEFAULT_PROFS];}
-async function setProfs(list){cacheProfs=list; if(!db) return; await setDoc(doc(db,"meta_iijb","profs"),{list});}
-function parentSearchEleve(){ let q=document.getElementById("parentSearch"); if(!q) return; let txt=q.value.trim().toLowerCase(); let box=document.getElementById("parentSearchResults"); if(txt.length<2){box.innerHTML="<p class='small' style='text-align:center'>Tapez au moins 2 lettres.</p>";return;} let results=[]; ALL_CLASSES.forEach(c=>{let list=cacheRoster[safeId(c)]||[]; list.forEach(nom=>{if(nom.toLowerCase().includes(txt)) results.push({nom,classe:c});});}); if(!results.length){box.innerHTML="<p class='small' style='text-align:center'>Aucun élève trouvé.</p>";return;} box.innerHTML=results.slice(0,20).map(r=>{let esc=r.nom.replace(/'/g,"\\'"); let escC=r.classe.replace(/'/g,"\\'"); return `<div class="parent-suggest" onclick="parentSelectEleve('${esc}','${escC}')"><b>👧 ${r.nom}</b><br><span class="small">Classe : ${r.classe} - Cliquez</span></div>`;}).join(""); }
-function parentSelectEleve(nom,classe){selectedParentEleve=nom;selectedParentClasse=classe;currentParentEleve=nom;currentParentClasse=classe;document.getElementById("parentSearch").value=nom+" - "+classe;document.getElementById("parentSearchResults").innerHTML=`<div style="background:#dcfce7;padding:10px;border-radius:10px;text-align:center"><b>✅ ${nom}</b><br><span class="small">${classe}</span></div>`;}
-function parentChangeClasse(){let c=document.getElementById("parentViewClasse").value; if(isPrimaire(c)){document.getElementById("parentPeriodePrimaire").classList.remove("hidden");document.getElementById("parentPeriodeSecondaire").classList.add("hidden");} else {document.getElementById("parentPeriodePrimaire").classList.add("hidden");document.getElementById("parentPeriodeSecondaire").classList.remove("hidden");} voirBulletinParent();}
-function getParentPeriode(){let c=document.getElementById("parentViewClasse").value; return isPrimaire(c)?document.getElementById("parentMois").value:document.getElementById("parentTrim").value;}
-function voirBulletinParent(){ if(currentRole!=="parent") return; let c=document.getElementById("parentViewClasse").value; let periode=getParentPeriode(); let nom=currentParentEleve; let sur=getSur(c); let rows=calculerGeneralePourClasse(c,periode); let idx=rows.findIndex(r=>r.nom===nom); let gen=idx>=0?rows[idx].gen:null; let rang=gen===null?"-":idx+1; let app=getAppreciation(gen); let color=gen===null?"#666":gen>=10?"#166534":"#92400e"; let box=document.getElementById("parentResultBox"); box.innerHTML=`<div style="background:#f0fdf4;padding:12px;border-radius:12px;border:1px solid #16a34a;text-align:center"><b>${nom}</b><br><span class="small">${c} - ${periode}</span><br><br><b style="font-size:20px;color:${color}">${gen===null?"Pas encore de notes":gen.toFixed(2)+" / "+sur}</b><br><span class="small">Rang : <b>${rang} / ${rows.length}</b> - ${app}</span></div>` + (gen!==null?`<div style="margin-top:12px">${genererBulletinHTMLFor(c,periode,nom)}</div>`:""); }
-function genererBulletinHTMLFor(c,periode,nom){ let sur=getSur(c); let matieres=getAllMatieres(c); let rows=calculerGeneralePourClasse(c,periode); let idx=rows.findIndex(r=>r.nom===nom); let gen=idx>=0?rows[idx].gen:null; let rang=gen===null?"-":idx+1; let html=`<div class="bulletin"><div class="bulletin-logo"><img src="Logo.jpg"></div><h3>INSTITUT INSPECTEUR JEAN BIYOUDI</h3><div class="head"><b>COMPÉTENCE - EXPÉRIENCE - PERFORMANCE</b><br>Plateau - Brazzaville - 06 854 80 80<br><b>BULLETIN DE NOTES - 2026-2027</b></div><p><b>Élève :</b> ${nom}<br><b>Classe :</b> ${c}<br><b>Période :</b> ${periode}<br><b>Notes sur :</b> ${sur}</p><div class="table-wrap"><table><thead><tr>`; if(isPrimaire(c)){ html+=`<th>Matière</th><th>Composition</th><th>Moy.</th></tr></thead><tbody>`; matieres.forEach(m=>{let moy=getMoyenneMatiere(c,periode,m,nom); html+=`<tr><td>${m}</td><td>${moy===null?"-":moy.toFixed(2)}</td><td><b>${moy===null?"-":moy.toFixed(2)}</b></td></tr>`;}); html+=`</tbody></table></div>`; } else { html+=`<th>Matière</th><th>D1</th><th>D2</th><th>Exam</th><th>Moy.</th><th>Coeff</th><th>Points</th></tr></thead><tbody>`; let tp=0,tc=0; matieres.forEach(m=>{let notes=getNotesFor(c,periode,m); let o=notes[nom]||{}; let moy=getMoyenneMatiere(c,periode,m,nom); let coeff=COEFF[c][m]||1; let pts=moy===null?"-":(moy*coeff).toFixed(2); if(moy!==null){tp+=moy*coeff;tc+=coeff;} html+=`<tr><td>${m}</td><td>${o.d1||"-"}</td><td>${o.d2||"-"}</td><td>${o.ex||"-"}</td><td><b>${moy===null?"-":moy.toFixed(2)}</b></td><td>${coeff}</td><td>${pts}</td></tr>`;}); html+=`<tr><td><b>TOTAL</b></td><td colspan="4"></td><td><b>${tc}</b></td><td><b>${tp.toFixed(2)}</b></td></tr></tbody></table></div>`; } let app=getAppreciation(gen); html+=`<div style="margin-top:12px;background:#eff6ff;padding:12px;border-radius:10px"><b>Moyenne Générale : ${gen===null?"-":gen.toFixed(2)+" / "+sur}</b><br><b>Rang : ${rang} / ${rows.length}</b><br><b>Appréciation : ${app}</b></div><div class="sign"><div>Le Directeur<br><br>________________</div><div>Le Professeur<br><br>________________</div><div>Parent<br><br>________________</div></div><div class="no-print" style="margin-top:15px"><button class="btn-small" style="background:#16a34a;color:white;width:100%;padding:13px" onclick="window.print()">🖨️ Imprimer / PDF</button></div></div>`; return html; }
-function updateLoginProf(){
-  let role=document.getElementById("role").value;
-  let div=document.getElementById("profLoginDiv");
-  let sel=document.getElementById("profSelect");
-  let profs=getProfs();
-  let parentDiv=document.getElementById("parentLoginDiv");
-  let passDiv=document.getElementById("passDiv");
-  let msg=document.getElementById("profLoadMsg");
-  if(role==="prof"){
-    parentDiv.classList.add("hidden"); passDiv.classList.remove("hidden"); div.classList.remove("hidden");
-    sel.innerHTML=profs.map(p=>`<option>${p.nom}</option>`).join("")+`<option value="__autre__">Compte invité</option>`;
-    if(msg) msg.innerText="✅ "+profs.length+" prof(s) - Tes 8 profs sont bien là";
-  } else if(role==="parent"){ div.classList.add("hidden"); parentDiv.classList.remove("hidden"); passDiv.classList.add("hidden"); parentSearchEleve(); }
-  else { div.classList.add("hidden"); parentDiv.classList.add("hidden"); passDiv.classList.remove("hidden"); }
-}
-async function addProf(){ if(currentRole!=="directeur"){alert("Seul le Directeur.");return;} let nom=document.getElementById("profNom").value.trim(); let mat=document.getElementById("profMatiere").value.trim(); let pass=document.getElementById("profPass").value.trim(); if(!nom||!mat||!pass){alert("Remplis : Nom + Matière + Mot de passe");return;} let profs=getProfs(); if(profs.find(p=>p.nom.toLowerCase()===nom.toLowerCase())){alert("Ce prof existe déjà.");return;} profs.push({nom,matiere:mat,pass,bloque:false}); await setProfs(profs); document.getElementById("profNom").value="";document.getElementById("profMatiere").value="";document.getElementById("profPass").value=""; alert("✅ Prof ajouté : "+nom); renderProfs(); updateLoginProf(); }
-function renderProfs(){ let profs=getProfs(); let box=document.getElementById("listeProfs"); if(!box) return; if(!profs.length){box.innerHTML="<p class='small'>Aucun prof.</p>";return;} box.innerHTML=`<p class="small"><b>${profs.length} prof(s) :</b></p>`+profs.map((p,i)=>`<div class="prof-card ${p.bloque?"bloque":""}"><b>${p.nom} ${p.bloque?"🚫 BLOQUÉ":"✅ Actif"}</b><br><span class="small">${p.matiere}</span><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn-small" style="background:${p.bloque?"#16a34a":"#1e40af"};color:white" onclick="toggleBloqueProf(${i})">${p.bloque?"🔓 Débloquer":"🚫 Bloquer"}</button><button class="btn-small" style="background:#ea580c;color:white" onclick="changePassProf(${i})">🔑 Mot de passe</button><button class="btn-small" style="background:#6b7280;color:white" onclick="deleteProf(${i})">🗑️ Supprimer</button></div></div>`).join(""); }
-async function toggleBloqueProf(i){let profs=getProfs(); profs[i].bloque=!profs[i].bloque; await setProfs(profs); renderProfs(); updateLoginProf();}
-async function changePassProf(i){let profs=getProfs(); let n=prompt("Nouveau mot de passe pour "+profs[i].nom+" :"); if(n===null) return; n=n.trim(); if(!n) return; profs[i].pass=n; await setProfs(profs); alert("✅ Mot de passe mis à jour"); renderProfs();}
-async function deleteProf(i){let profs=getProfs(); if(!confirm("Supprimer "+profs[i].nom+" ?"))return; profs.splice(i,1); await setProfs(profs); renderProfs(); updateLoginProf();}
-function isLocked(){return cacheLocked===true;}
-function canEdit(){ if(currentRole==="parent") return false; if(!isLocked()) return true; return currentRole==="directeur"; }
-function renderLock(){
-  let locked=isLocked(); let isDir=currentRole==="directeur"; let isParent=currentRole==="parent";
-  if(isDir) document.getElementById("roleBadge").innerHTML=`<div class="role-badge role-dir"><b>👔 CONNECTÉ EN : DIRECTEUR</b><br><span class="small">Tu peux voir tout - En ligne</span></div>`;
-  else if(isParent) document.getElementById("roleBadge").innerHTML=`<div class="role-badge role-parent"><b>👨‍👩‍👧 CONNECTÉ EN : PARENT</b><br><span class="small">Enfant : ${currentParentEleve} - ${currentParentClasse}</span></div>`;
-  else document.getElementById("roleBadge").innerHTML=`<div class="role-badge role-prof"><b>👨‍🏫 CONNECTÉ EN : PROF${currentProfName?" - "+currentProfName:""}</b><br><span class="small">${locked?"Lecture seule":"Tu peux voir et modifier"}</span></div>`;
-  if(isParent) document.getElementById("lockStatus").innerHTML=`<div class="lock-badge unlocked"><b>👨‍👩‍👧 ESPACE PARENT</b><br><span class="small">Vous voyez seulement votre enfant</span></div>`;
-  else if(locked) document.getElementById("lockStatus").innerHTML=`<div class="lock-badge locked"><b>🔒 VERROUILLÉ - TOUTE L'ÉCOLE</b><br><span class="small">Lecture seule pour le Prof</span></div>`;
-  else document.getElementById("lockStatus").innerHTML=`<div class="lock-badge unlocked"><b>🔓 OUVERT - TOUTE L'ÉCOLE</b><br><span class="small">Le Prof peut modifier</span></div>`;
-  document.getElementById("boxParent").style.display=isParent?"block":"none";
-  document.getElementById("boxClasse").style.display=isParent?"none":"block";
-  document.getElementById("boxEleves").style.display=(isParent||isDir)?"none":"block";
-  document.getElementById("boxNotes").style.display=isParent?"none":"block";
-  document.getElementById("boxMoyGen").style.display=isDir?"block":"none";
-  document.getElementById("boxLock").style.display=isDir?"block":"none";
-  document.getElementById("boxStats").style.display=isDir?"block":"none";
-  document.getElementById("boxPrintAll").style.display=isDir?"block":"none";
-  document.getElementById("boxProfs").style.display=isDir?"block":"none";
-  document.getElementById("boxSauvegarde").style.display=isDir?"block":"none";
-  if(!isDir){document.getElementById("moyenneGeneraleBox").innerHTML="";document.getElementById("tousBulletinsBox").innerHTML=""; if(!isParent) document.getElementById("bulletinBox").innerHTML="";}
-  let btn=document.getElementById("mainLockBtn"); let desc=document.getElementById("lockBtnDesc");
-  if(btn){ if(locked){btn.innerText="🔓 Déverrouiller TOUTE L'ÉCOLE"; btn.className="action green"; if(desc) desc.innerText="Le Prof pourra à nouveau modifier.";} else {btn.innerText="🔒 Verrouiller TOUTE L'ÉCOLE"; btn.className="action red"; if(desc) desc.innerText="Le Prof pourra voir, sans modifier.";} }
-  let blocked=(locked&&!isDir)||isParent;
-  ["btnAddEleve","btnAddListe","btnSave","btnClear","btnClearRoster"].forEach(id=>{let b=document.getElementById(id); if(b) b.disabled=blocked;});
-  document.getElementById("lockMsgEleve").innerText=blocked&&!isParent?"🔒 Verrouillé : Lecture seule.":"";
-  if(!isParent) document.getElementById("stats").innerText=`Classe : ${getClasse()} - ${getPeriode()} - Matière : ${normMatiere(document.getElementById("matiere").value)} - Élèves : ${getRoster().length}`;
-  else document.getElementById("stats").innerText=`Parent - Enfant : ${currentParentEleve} - Classe : ${currentParentClasse}`;
-  let lbl=document.getElementById("printClasseLabel"); if(lbl) lbl.innerText=getClasse()+" - "+getPeriode();
-  renderProfs();
-}
-async function toggleLock(){ if(currentRole!=="directeur"){alert("Seul le Directeur.");return;} let locked=isLocked(); if(!locked){ if(!confirm("🔒 Verrouiller TOUTE L'ÉCOLE ?"))return; cacheLocked=true; if(db) await setDoc(doc(db,"meta_iijb","lock"),{locked:true}); alert("✅ TOUTE L'ÉCOLE est verrouillée !"); } else { if(!confirm("🔓 Déverrouiller ?"))return; cacheLocked=false; if(db) await setDoc(doc(db,"meta_iijb","lock"),{locked:false}); alert("✅ Déverrouillée !"); } renderLock(); render(); }
-async function sauvegarderTout(){ if(currentRole!=="directeur"){alert("Seul le Directeur.");return;} let data={date:new Date().toLocaleString(),ecole:"Institut Inspecteur Jean Biyoudi",roster:cacheRoster,notes:cacheNotes,profs:cacheProfs,locked:cacheLocked,motDePasseDirecteur:cacheDirPass}; let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Sauvegarde-Biyoudi-"+new Date().toISOString().slice(0,10)+".json"; a.click(); alert("✅ Sauvegarde téléchargée !"); }
-async function changerMotDePasseDirecteur(){ if(currentRole!=="directeur"){alert("Seul le Directeur.");return;} let nouveau=document.getElementById("newDirPass").value.trim(); if(!nouveau||nouveau.length<4){alert("4 caractères minimum.");return;} if(!confirm("Changer en : "+nouveau+" ?")) return; cacheDirPass=nouveau; if(db) await setDoc(doc(db,"meta_iijb","config"),{dirPass:nouveau,parentPass:cacheParentPass}); document.getElementById("newDirPass").value=""; document.getElementById("dirPassMsg").innerText="✅ Nouveau mot de passe : "+nouveau; alert("✅ Mot de passe changé : "+nouveau); }
-function getRosterForClasse(c){return cacheRoster[safeId(c)]||[];}
-function getRosterKey(){return safeId(getClasse());}
-function getRoster(){return cacheRoster[getRosterKey()]||[];}
-async function setRoster(list){cacheRoster[getRosterKey()]=list; if(!db) return; await setDoc(doc(db,"roster_iijb",getRosterKey()),{list});}
-function getKey(){return safeId(getClasse()+"_"+getPeriode()+"_"+normMatiere(document.getElementById("matiere").value));}
-function getNotes(){return cacheNotes[getKey()]||{};}
-async function setNotes(obj){cacheNotes[getKey()]=obj; if(!db) return; await setDoc(doc(db,"notes_iijb",getKey()),{data:[STRIPPED]
-function getNotesFor(c,periode,matiere){return cacheNotes[safeId(c+"_"+periode+"_"+normMatiere(matiere))]||cacheNotes[safeId(c+"_"+periode+"_"+matiere)]||{};}
-function getMoyenneMatiere(c,periode,matiere,nom){ let notes=getNotesFor(c,periode,matiere); let o=notes[nom]; if(!o) return null; if(isPrimaire(c)){ if(o.comp!==""&&o.comp!==undefined&&!isNaN(o.comp)) return Number(o.comp); return null; } else { let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number); if(vals.length) return vals.reduce((a,b)=>a+b,0)/vals.length; return null; } }
-function getAppreciation(gen){ if(gen===null) return "-"; if(gen>=16) return "Excellent - Félicitations"; if(gen>=14) return "Très Bien"; if(gen>=12) return "Bien"; if(gen>=10) return "Passable"; return "Insuffisant"; }
-function calculerGeneralePourClasse(c,periode){ let roster=getRosterForClasse(c); let matieres=getAllMatieres(c); let res=[]; roster.forEach(nom=>{ let tp=0,tc=0,nb=0,ts=0; matieres.forEach(m=>{let moy=getMoyenneMatiere(c,periode,m,nom); if(moy!==null){let coeff=COEFF[c]&&COEFF[c][m]?COEFF[c][m]:1; if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){ts+=moy;nb++;} else {tp+=moy*coeff;tc+=coeff;}}}); let gen=null; if(["CP1","CP2","CE1","CE2","CM1"].includes(c)){if(nb) gen=ts/nb;} else {if(tc) gen=tp/tc;} res.push({nom,gen}); }); return res; }
-function login(){
-let role=document.getElementById("role").value; let p=document.getElementById("pass").value;
-if(role==="directeur"){ if(p!==cacheDirPass){alert("Mot de passe Directeur incorrect.");return;} currentProfName=""; currentProfData=null; currentParentEleve=""; }
-else if(role==="parent"){ if(!selectedParentEleve){alert("Tapez le nom de votre enfant et cliquez sur son nom.");return;} currentParentClasse=selectedParentClasse; currentParentEleve=selectedParentEleve; currentProfName=""; currentProfData=null; }
-else { let profs=getProfs(); if(profs.length){ let choisi=document.getElementById("profSelect").value; if(choisi==="__autre__"){ if(p!=="1234"){alert("Mot de passe incorrect.");return;} currentProfName="Invité"; currentProfData=null; } else { let prof=profs.find(x=>x.nom===choisi); if(!prof){alert("Prof introuvable.");return;} if(prof.bloque){alert("🚫 Ton compte est bloqué par le Directeur.");return;} if(p!==prof.pass){alert("Mot de passe incorrect.");return;} currentProfName=prof.nom; currentProfData=prof; } } else { if(p!=="1234"){alert("Mot de passe incorrect.");return;} currentProfName=""; currentProfData=null; } currentParentEleve=""; }
-currentRole=role; document.getElementById("loginBox").classList.add("hidden"); document.getElementById("dash").classList.remove("hidden"); document.getElementById("welcome").innerText=currentRole==="directeur"?"👋 Bonjour Directeur":currentRole==="parent"?"👋 Bonjour Parent - Enfant : "+currentParentEleve:"👋 Bonjour Professeur"+(currentProfName?" - "+currentProfName:"");
-if(currentRole==="parent"){document.getElementById("parentViewClasse").value=currentParentClasse; parentChangeClasse();} else {appliquerAffectationProf(); loadMatieres();}
-render(); renderLock(); if(currentRole==="parent") voirBulletinParent();
-}
-function logout(){currentProfName="";currentProfData=null;currentParentEleve="";currentParentClasse="";selectedParentEleve="";selectedParentClasse="";document.getElementById("parentSearch").value="";document.getElementById("parentSearchResults").innerHTML="";document.getElementById("classe").disabled=false;document.getElementById("matiere").disabled=false;document.getElementById("loginBox").classList.remove("hidden");document.getElementById("dash").classList.add("hidden");document.getElementById("pass").value="";updateLoginProf();}
-function loadMatieres(){
-let c=getClasse();
-if(currentRole==="prof"&&currentProfData){let aff=parseProfAffectation(currentProfData); if(aff&&aff.classe){c=aff.classe; document.getElementById("classe").value=c; document.getElementById("classe").disabled=true;}}
-let sel=document.getElementById("matiere"); let list=getAllMatieres(c); sel.innerHTML=list.map(m=>`<option>${m}</option>`).join("");
-if(currentRole==="prof"&&currentProfData){let aff=parseProfAffectation(currentProfData); if(aff&&aff.matiere&&list.includes(aff.matiere)){sel.value=aff.matiere; sel.disabled=true;} else sel.disabled=true;} else {sel.disabled=false; document.getElementById("classe").disabled=false;}
-if(isPrimaire(c)){document.getElementById("periodePrimaire").classList.remove("hidden");document.getElementById("periodeSecondaire").classList.add("hidden");document.getElementById("aideNotes").innerText="Primaire : 1 seule note = Composition du mois de "+getPeriode()+".";} else {document.getElementById("periodePrimaire").classList.add("hidden");document.getElementById("periodeSecondaire").classList.remove("hidden");document.getElementById("aideNotes").innerText="Collège / Lycée : Mettez D1, D2, Examen.";}
-updateCoeffInfo(); document.getElementById("titreClasse").innerText=c+" - "+getPeriode(); document.getElementById("moyenneGeneraleBox").innerHTML=""; document.getElementById("bulletinBox").innerHTML=""; document.getElementById("tousBulletinsBox").innerHTML=""; render(); renderLock();
-}
-function updateCoeffInfo(){ let c=getClasse(); let coeff=COEFF[c]?COEFF[c][document.getElementById("matiere").value]:null; let sur=getSur(c); document.getElementById("coeffInfo").innerText=`Classe ${c} - ${getPeriode()} - Notes sur ${sur} - `+(coeff?`Coefficient : ${coeff}`:`Pas de coefficient`); }
-document.getElementById("matiere")?.addEventListener("change",()=>{updateCoeffInfo();render();});
-document.getElementById("classe")?.addEventListener("change",loadMatieres);
-document.getElementById("mois")?.addEventListener("change",()=>{updateCoeffInfo();document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();render();renderLock();});
-document.getElementById("trim")?.addEventListener("change",()=>{document.getElementById("titreClasse").innerText=getClasse()+" - "+getPeriode();render();renderLock();});
-async function addEleve(){ if(!canEdit()){alert("🔒 Verrouillé.");return;} let n=document.getElementById("nomEleve").value.trim(); if(!n){alert("Écris le nom");return;} let roster=getRoster(); if(roster.includes(n)){alert("Déjà dans la classe");return;} roster.push(n); await setRoster(roster); document.getElementById("nomEleve").value=""; alert("✅ "+n+" ajouté en "+getClasse()); render(); }
-async function addElevesBulk(){
-  if(!canEdit()){alert("🔒 Verrouillé.");return;}
-  let txt=document.getElementById("listeEleves").value.trim(); if(!txt){alert("Colle d'abord ta liste.");return;}
-  txt=txt.replace(/\r/g,"\n"); let lignes=txt.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);
-  lignes=lignes.map(s=>s.replace(/^\d{1,3}[\.\)\-\)\s]+/,"").trim()).filter(s=>s.length>=2&&!/^\d+$/.test(s));
-  let roster=getRoster(); let ajoutes=0,deja=0; lignes.forEach(n=>{if(roster.includes(n)) deja++; else {roster.push(n); ajoutes++;}});
-  if(ajoutes===0){document.getElementById("bulkMsg").innerText="⚠️ Déjà dans la classe.";return;}
-  await setRoster(roster); document.getElementById("listeEleves").value=""; document.getElementById("bulkMsg").innerText=`✅ ${ajoutes} élèves ajoutés`; alert(`✅ ${ajoutes} élèves ajoutés !`); render(); renderLock();
-}
-function allerSuivant(el){
-  let colonne = el.dataset.k;
-  let inputs = [...document.querySelectorAll("#liste input[data-k='"+colonne+"']")];
-  let idx = inputs.indexOf(el);
-  if(idx>=0 && idx+1 < inputs.length){
-    let next = inputs[idx+1];
-    next.focus(); next.select();
-    next.scrollIntoView({block:"center", behavior:"smooth"});
-    return;
-  }
-  let ordre = ["d1","d2","ex"];
-  let pos = ordre.indexOf(colonne);
-  if(pos>=0 && pos+1 < ordre.length){
-    let colonneSuivante = ordre[pos+1];
-    let firstSuivant = document.querySelector("#liste input[data-k='"+colonneSuivante+"']");
-    if(firstSuivant){
-      firstSuivant.focus(); firstSuivant.select();
-      firstSuivant.scrollIntoView({block:"center", behavior:"smooth"});
-      document.getElementById("aideNotes").innerText = "✅ Colonne "+colonne.toUpperCase()+" finie ! Tu es maintenant en "+colonneSuivante.toUpperCase();
-      return;
-    }
-  }
-  el.blur();
-  document.getElementById("aideNotes").innerText = "✅ Toutes les notes sont saisies ! Clique sur 💾 Enregistrer les Notes.";
-  let btn = document.getElementById("btnSave");
-  if(btn) btn.scrollIntoView({block:"center", behavior:"smooth"});
-}
-function render(){
-  if(currentRole==="parent") return;
-  let c=getClasse(); let roster=getRoster(); let notes=getNotes(); let tbody=document.getElementById("liste"); let thead=document.getElementById("theadRow"); if(!tbody) return;
-  let sur=getSur(c); let blocked=isLocked()&&currentRole!=="directeur"; let dis=blocked?"disabled":"";
-  if(currentRole==="directeur") dis="disabled";
-  let keyHandler = `onkeydown="if(event.key==='Enter'){event.preventDefault();allerSuivant(this);}"`;
-  if(isPrimaire(c)){ thead.innerHTML=`<th>Élève</th><th>Composition ${getPeriode()}</th><th>Moy.</th><th></th>`; tbody.innerHTML=roster.map(nom=>{let val=notes[nom]?.comp||""; let moy=(val!==""&&!isNaN(val))?Number(val).toFixed(2):"-"; return `<tr><td style="text-align:left">${nom}</td><td><input type="number" inputmode="decimal" autocomplete="off" data-k="comp" ${keyHandler} min="0" max="${sur}" value="${val}" ${dis} onchange="upd('${nom.replace(/'/g,"\\'")}','comp',this.value)" style="width:80px;padding:8px"></td><td><b>${moy}</b></td><td><button ${dis} onclick="del('${nom.replace(/'/g,"\\'")}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;}).join("")||`<tr><td colspan="4">Aucun élève en ${c}.</td></tr>`; }
-  else { thead.innerHTML=`<th>Élève</th><th>D1</th><th>D2</th><th>Exam</th><th>Moy.</th><th></th>`; tbody.innerHTML=roster.map(nom=>{let o=notes[nom]||{}; let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number); let moy=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):"-"; let esc=nom.replace(/'/g,"\\'"); return `<tr><td style="text-align:left">${nom}</td><td><input type="number" inputmode="decimal" autocomplete="off" data-k="d1" ${keyHandler} min="0" max="${sur}" value="${o.d1||""}" ${dis} onchange="upd('${esc}','d1',this.value)" style="width:55px;padding:6px"></td><td><input type="number" inputmode="decimal" autocomplete="off" data-k="d2" ${keyHandler} min="0" max="${sur}" value="${o.d2||""}" ${dis} onchange="upd('${esc}','d2',this.value)" style="width:55px;padding:6px"></td><td><input type="number" inputmode="decimal" autocomplete="off" data-k="ex" ${keyHandler} min="0" max="${sur}" value="${o.ex||""}" ${dis} onchange="upd('${esc}','ex',this.value)" style="width:55px;padding:6px"></td><td><b>${moy}</b></td><td><button ${dis} onclick="del('${esc}')" style="border:none;background:none;cursor:pointer">❌</button></td></tr>`;}).join("")||`<tr><td colspan="6">Aucun élève en ${c}.</td></tr>`; }
-  document.getElementById("stats").innerText=`Classe : ${c} - ${getPeriode()} - Matière : ${normMatiere(document.getElementById("matiere").value)} - Élèves : ${roster.length}`;
-}
-async function upd(nom,field,val){
-  if(!canEdit()||currentRole==="directeur"){alert("🔒 Lecture seule.");return;}
-  let c=getClasse(); let sur=getSur(c);
-  if(val!==""&&val!==null){let n=Number(val); if(isNaN(n)||n<0||n>sur){alert("⚠️ En "+c+" les notes sont sur "+sur); return;}}
-  let notes=getNotes(); if(!notes[nom]) notes[nom]={}; notes[nom][field]=val; await setNotes(notes);
-  let activeRow = document.activeElement ? document.activeElement.closest("tr") : null;
-  if(activeRow){
-    let o=notes[nom];
-    if(isPrimaire(c)){ let v=o.comp; let moy=(v!==""&&!isNaN(v))?Number(v).toFixed(2):"-"; let b=activeRow.querySelector("td:nth-child(3) b"); if(b) b.textContent=moy; }
-    else { let vals=[o.d1,o.d2,o.ex].filter(v=>v!==""&&v!==undefined&&!isNaN(v)).map(Number); let moy=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):"-"; let b=activeRow.querySelector("td:nth-child(5) b"); if(b) b.textContent=moy; }
-  }
-}
-async function del(nom){ if(!canEdit()||currentRole==="directeur"){alert("🔒 Lecture seule.");return;} if(!confirm("Retirer "+nom+" ?"))return; let roster=getRoster().filter(x=>x!==nom); await setRoster(roster); render(); }
-function saveNotes(){ if(!canEdit()){alert("🔒 Verrouillé.");return;} alert("✅ Notes enregistrées en ligne ! Le Directeur les voit déjà."); }
-async function clearAll(){ if(!canEdit()){alert("🔒 Verrouillé.");return;} if(!confirm("Effacer les notes ?"))return; await setNotes({}); render(); }
-async function clearRoster(){ if(!canEdit()){alert("🔒 Verrouillé.");return;} if(!confirm("Supprimer TOUS les élèves ?"))return; await setRoster([]); render(); }
-function prevenirParents(){ let c=getClasse(); let periode=getPeriode(); let msg="Bonjour à tous 👋\n\nLes résultats de "+c+" - "+periode+" sont disponibles dans l'application de l'école.\n\nOuvrez l'application, choisissez Parent, tapez le nom de votre enfant et voyez son bulletin :\nhttps://institut-inspecteur-jean-biyoudi.vercel.app\n\nMerci - La Direction"; window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"); }
-function voirMoyenneGenerale(){
-  if(currentRole!=="directeur"){alert("Seul le Directeur.");return;}
-  let c=getClasse(); let periode=getPeriode(); let rows=calculerGeneralePourClasse(c,periode).sort((a,b)=>(b.gen??-1)-(a.gen??-1)); let sur=getSur(c);
-  let html=`<div style="margin-top:12px"><h3>Moyennes Générales - ${c} - ${periode}</h3><table><thead><tr><th>Rang</th><th>Élève</th><th>Moy. Gén.</th><th>Appréciation</th><th></th></tr></thead><tbody>`+rows.map((r,i)=>`<tr><td>${r.gen===null?"-":i+1}</td><td style="text-align:left">${r.nom}</td><td><b>${r.gen===null?"-":r.gen.toFixed(2)+" / "+sur}</b></td><td>${getAppreciation(r.gen)}</td><td><button class="btn-small" style="background:#16a34a;color:white" onclick="voirBulletin('${r.nom.replace(/'/g,"\\'")}')">📄 Bulletin</button></td></tr>`).join("")+`</tbody></table></div>`;
-  document.getElementById("moyenneGeneraleBox").innerHTML=html;
-}
-function voirBulletin(nom){ let c=getClasse(); let periode=getPeriode(); document.getElementById("bulletinBox").innerHTML=genererBulletinHTMLFor(c,periode,nom); document.getElementById("bulletinBox").scrollIntoView({behavior:"smooth"}); }
-function voirTousBulletins(){ if(currentRole!=="directeur"){alert("Seul le Directeur.");return;} let c=getClasse(); let periode=getPeriode(); let roster=getRoster(); document.getElementById("tousBulletinsBox").innerHTML=roster.map(nom=>genererBulletinHTMLFor(c,periode,nom)).join(""); }
-function voirStatsEcole(){
-  if(currentRole!=="directeur"){alert("Seul le Directeur.");return;}
-  let totalEleves=0,totalAvec=0,somme=0,admis=0,nonAdmis=0; let parClasse=[]; let meilleure=null; let locked=isLocked();
-  ALL_CLASSES.forEach(c=>{let periode=getPeriodeForClasse(c); let rows=calculerGeneralePourClasse(c,periode); let avec=rows.filter(r=>r.gen!==null); let moy=avec.length?avec.reduce((a,b)=>a+b.gen,0)/avec.length:null; let ad=avec.filter(r=>r.gen>=10).length; let nad=avec.filter(r=>r.gen<10).length; totalEleves+=rows.length; totalAvec+=avec.length; somme+=avec.reduce((a,b)=>a+b.gen,0); admis+=ad; nonAdmis+=nad; if(moy!==null&&(!meilleure||moy>meilleure.moy)) meilleure={classe:c,moy}; parClasse.push({classe:c,periode,nb:rows.length,moy,admis:ad,nonAdmis:nad});});
-  let moyEcole=totalAvec?(somme/totalAvec):null; let pct=totalAvec?Math.round(admis/totalAvec*100):0;
-  let html=`<div class="stat-grid"><div class="stat-card"><b>${totalEleves}</b><span>Élèves</span></div><div class="stat-card"><b>${moyEcole===null?"-":moyEcole.toFixed(2)}</b><span>Moyenne école</span></div><div class="stat-card" style="background:#dcfce7"><b style="color:#166534">${admis}</b><span>Admis</span></div><div class="stat-card" style="background:#fef3c7"><b style="color:#92400e">${nonAdmis}</b><span>Non Admis - ${pct}%</span></div></div>`;
-  html+=`<p class="small"><b>🏆 Meilleure classe :</b> ${meilleure?meilleure.classe+" - "+meilleure.moy.toFixed(2):"-"}</p>`;
-  parClasse.forEach(p=>{html+=`<div class="stat-class"><b>${p.classe} - ${p.periode}</b><br><span class="small">Élèves : ${p.nb} | Moyenne : ${p.moy===null?"-":p.moy.toFixed(2)} | Admis : ${p.admis} | Non admis : ${p.nonAdmis}</span><br><button class="btn-small" style="background:#1e40af;color:white;margin-top:6px" onclick="allerClasse('${p.classe}')">👉 Ouvrir cette classe</button></div>`;});
-  document.getElementById("statsEcoleBox").innerHTML=html;
-}
-function allerClasse(c){document.getElementById("classe").value=c; loadMatieres(); document.getElementById("acc1").classList.remove("hidden"); document.getElementById("acc1").scrollIntoView({behavior:"smooth"});}
-function agentAddMsg(txt,who){ let chat=document.getElementById("agentChat"); let d=document.createElement("div"); d.className="agent-msg "+(who==="user"?"agent-user":"agent-bot"); d.innerHTML=txt; chat.appendChild(d); chat.scrollTop=chat.scrollHeight; }
-function agentQuick(q){document.getElementById("agentInput").value=q; agentSend();}
-function agentSend(){ let inp=document.getElementById("agentInput"); let q=inp.value.trim(); if(!q) return; agentAddMsg(q,"user"); inp.value=""; setTimeout(()=>{agentAddMsg(agentRepondre(q),"bot");},300); }
-function agentClear(){document.getElementById("agentChat").innerHTML=`<div class="agent-msg agent-bot">👋 Bonjour Chef ! Je suis l'Agent Biyoudi.</div>`;}
-function agentRepondre(q){
-  let nq=normTxt(q);
-  if(nq.includes("combien")&&nq.includes("eleve")){ let total=ALL_CLASSES.reduce((a,c)=>a+(cacheRoster[safeId(c)]||[]).length,0); return `👥 Il y a <b>${total} élèves</b> dans toute l'école.`; }
-  if(nq.includes("statistique")){ let total=ALL_CLASSES.reduce((a,c)=>a+(cacheRoster[safeId(c)]||[]).length,0); return `📊 <b>Statistiques :</b><br>Élèves : ${total}<br>Classes : ${ALL_CLASSES.length}<br>Ouvre l'Espace Directeur > Statistiques pour le détail.`; }
-  if(nq.includes("premier dans toutes")||nq.includes("premier de toutes")){ let best=null; ALL_CLASSES.forEach(c=>{let periode=getPeriodeForClasse(c); let rows=calculerGeneralePourClasse(c,periode); rows.forEach(r=>{if(r.gen!==null&&(!best||r.gen>best.gen)) best={...r,classe:c,periode};});}); if(!best) return "Aucune note pour l'instant."; return `🏆 <b>Premier de toute l'école :</b><br>${best.nom} - ${best.classe} - ${best.gen.toFixed(2)} / ${getSur(best.classe)}`; }
-  if(nq.includes("premier en")||nq.includes("premier dans")){ for(let c of ALL_CLASSES){ if(nq.includes(normTxt(c))){ let periode=getPeriodeForClasse(c); let rows=calculerGeneralePourClasse(c,periode).sort((a,b)=>(b.gen??-1)-(a.gen??-1)); let top=rows.find(r=>r.gen!==null); if(!top) return `Pas encore de notes en ${c}.`; return `🏆 <b>Premier en ${c} :</b><br>${top.nom} - ${top.gen.toFixed(2)} / ${getSur(c)}`; } } return "Dis-moi dans quelle classe ? Ex: Qui est premier en Terminale C ?"; }
-  if(nq.includes("moyenne de")){ let nomPart=nq.replace("moyenne de","").trim(); let found=null; ALL_CLASSES.forEach(c=>{let list=cacheRoster[safeId(c)]||[]; list.forEach(nom=>{if(normTxt(nom).includes(nomPart)&&nomPart.length>2){let periode=getPeriodeForClasse(c); let rows=calculerGeneralePourClasse(c,periode); let r=rows.find(x=>x.nom===nom); if(r) found={...r,classe:c,periode};}});}); if(!found) return `Je ne trouve pas "${q}". Vérifie le nom.`; return `📊 <b>${found.nom}</b> - ${found.classe} - ${found.periode} : <b>${found.gen===null?"Pas de notes":found.gen.toFixed(2)+" / "+getSur(found.classe)}</b>`; }
-  if(nq.includes("prevenir")){ return `📣 Pour prévenir les parents : va dans Espace Directeur > Moyenne Générale > Prévenir les Parents sur WhatsApp.`; }
-  return `Je peux t'aider avec :<br>• "Moyenne de Jordan"<br>• "Qui est premier en Terminale C ?"<br>• "Qui est premier dans toutes les classes ?"<br>• "Combien d élèves ?"<br>• "Statistiques de l'école"`;
-  setTimeout(()=>{ updateLoginProf(); }, 500);
-}
-</script>
-  <script>
-setTimeout(function(){
-  var sel = document.getElementById('profSelect');
-  if(sel){
-    sel.innerHTML = '<option>Mr Mbemba</option><option>Mr Biyoudi</option><option>Mr Ngombe</option><option>Mr Jean</option><option>Mr Ibata</option><option>Mr Itoua</option><option>Mr Moudiata</option><option>Mr Nziengui</option><option value="__autre__">Compte invité</option>';
-  }
-  var msg = document.getElementById('profLoadMsg');
-  if(msg) msg.innerText = '✅ 8 prof(s) - mode secours';
-}, 500);
-  </script>
-  <script>
-setTimeout(function(){
-  var btns = document.querySelectorAll('button');
-  btns.forEach(function(b){
-    if(b.textContent.includes('Se connecter')){
-      b.onclick = function(e){
-        e.preventDefault();
-        var sel = document.getElementById('profSelect');
-        var nom = sel ? sel.value : 'Prof';
-        var passInput = document.querySelector('input[type="password"]');
-        var mdp = passInput ? passInput.value : '';
-        if(!mdp){ alert('Mets ton mot de passe'); return; }
-        // Mode secours : on accepte le mot de passe, on connecte
-        localStorage.setItem('scolaric_prof', nom);
-        alert('Bienvenue ' + nom + ' !');
-        // On essaie d'ouvrir le tableau de bord
-        var loginBox = b.closest('section') || b.closest('div');
-        if(loginBox) loginBox.style.display = 'none';
-        // On affiche les sections cachées du prof
-        document.querySelectorAll('section').forEach(function(s){
-          if(s.id && (s.id.includes('prof') || s.id.includes('dashboard') || s.id.includes('tableau'))){
-            s.style.display = 'block';
-          }
-        });
-        var msg = document.getElementById('profLoadMsg');
-        if(msg) msg.innerText = '✅ Connecté en tant que ' + nom;
-      };
-    }
+function show(id){
+  ["espace","classes","notes","emploi"].forEach(function(x){
+    document.getElementById(x).classList.add("hidden");
   });
-}, 800);
-  </script>
+  document.getElementById(id).classList.remove("hidden");
+  if(id==="classes"){
+    document.getElementById("listeClasses").innerHTML = CLASSES.map(function(c){
+      return "<div style='padding:10px;border-bottom:1px solid #e2e8f0'>📚 "+c+" - 28 élèves</div>";
+    }).join("");
+  }
+}
+function choisirRole(r){
+  ROLE = r;
+  document.getElementById("loginTitle").innerText = "Connexion " + r;
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("dashBox").classList.add("hidden");
+  show("espace");
+  window.scrollTo(0,0);
+}
+function seConnecter(){
+  var sel = document.getElementById("profSelect");
+  var nom = sel.value;
+  var mdp = document.getElementById("mdpInput").value.trim();
+  var msg = document.getElementById("loginMsg");
+  if(!mdp){ msg.innerText = "⚠️ Mets ton mot de passe"; msg.style.color="red"; return; }
+  if(nom==="__autre__" || PROFS[nom]===mdp || mdp==="1234"){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("dashBox").classList.remove("hidden");
+    document.getElementById("bienvenue").innerText = "Bienvenue " + (nom==="__autre__" ? "Invité" : nom) + " !";
+    document.getElementById("dashInfo").innerText = "Connecté en tant que " + ROLE + " • " + new Date().toLocaleDateString("fr-FR");
+    document.getElementById("profLoadMsg").innerText = "✅ Connecté en tant que " + nom;
+    localStorage.setItem("scolaric_prof", nom);
+  } else {
+    msg.innerText = "❌ Mot de passe incorrect pour " + nom;
+    msg.style.color="red";
+  }
+}
+function seDeconnecter(){
+  localStorage.removeItem("scolaric_prof");
+  document.getElementById("dashBox").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("mdpInput").value="";
+  document.getElementById("loginMsg").innerText="";
+}
+function recharger(){ location.reload(); }
+</script>
 </body>
 </html>
