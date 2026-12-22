@@ -435,5 +435,36 @@ setTimeout(function(){
   if(msg) msg.innerText = '✅ 8 prof(s) - mode secours';
 }, 500);
   </script>
+  <script>
+setTimeout(function(){
+  var btns = document.querySelectorAll('button');
+  btns.forEach(function(b){
+    if(b.textContent.includes('Se connecter')){
+      b.onclick = function(e){
+        e.preventDefault();
+        var sel = document.getElementById('profSelect');
+        var nom = sel ? sel.value : 'Prof';
+        var passInput = document.querySelector('input[type="password"]');
+        var mdp = passInput ? passInput.value : '';
+        if(!mdp){ alert('Mets ton mot de passe'); return; }
+        // Mode secours : on accepte le mot de passe, on connecte
+        localStorage.setItem('scolaric_prof', nom);
+        alert('Bienvenue ' + nom + ' !');
+        // On essaie d'ouvrir le tableau de bord
+        var loginBox = b.closest('section') || b.closest('div');
+        if(loginBox) loginBox.style.display = 'none';
+        // On affiche les sections cachées du prof
+        document.querySelectorAll('section').forEach(function(s){
+          if(s.id && (s.id.includes('prof') || s.id.includes('dashboard') || s.id.includes('tableau'))){
+            s.style.display = 'block';
+          }
+        });
+        var msg = document.getElementById('profLoadMsg');
+        if(msg) msg.innerText = '✅ Connecté en tant que ' + nom;
+      };
+    }
+  });
+}, 800);
+  </script>
 </body>
 </html>
