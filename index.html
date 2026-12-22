@@ -425,5 +425,15 @@ function agentRepondre(q){
   setTimeout(()=>{ updateLoginProf(); }, 500);
 }
 </script>
+  <script>
+setTimeout(function(){
+  var sel = document.getElementById('profSelect');
+  if(sel){
+    sel.innerHTML = '<option>Mr Mbemba</option><option>Mr Biyoudi</option><option>Mr Ngombe</option><option>Mr Jean</option><option>Mr Ibata</option><option>Mr Itoua</option><option>Mr Moudiata</option><option>Mr Nziengui</option><option value="__autre__">Compte invité</option>';
+  }
+  var msg = document.getElementById('profLoadMsg');
+  if(msg) msg.innerText = '✅ 8 prof(s) - mode secours';
+}, 500);
+  </script>
 </body>
 </html>
